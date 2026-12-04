@@ -89,4 +89,19 @@ describe('validarSolicitud', () => {
     expect(r.ok && r.valor.centroId).toBe(7);
     expect(r.ok && r.valor.centroOtro).toBeNull();
   });
+
+  it('fechas imposibles', () => {
+    expect(err({ desde: '2026-02-31', hasta: '2026-03-02' }).desde).toBe(MENSAJES.fechas);
+    expect(err({ hasta: '2026-13-45' }).desde).toBe(MENSAJES.fechas);
+  });
+
+  it('máximo 31 días', () => {
+    const ok = validarSolicitud({ ...base, desde: '2026-12-10', hasta: '2027-01-09' }, ctx);
+    expect(ok.ok).toBe(true);
+    expect(err({ desde: '2026-12-10', hasta: '2027-01-10' }).desde).toBe(MENSAJES.largo);
+  });
+
+  it('hasta lejano no se cuelga', () => {
+    expect(err({ hasta: '9999-12-31' }).desde).toBe(MENSAJES.largo);
+  });
 });

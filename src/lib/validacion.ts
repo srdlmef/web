@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { rangoLibre, TIPOS } from './fechas';
+import { rangoLibre, sumarDias, TIPOS } from './fechas';
 
 export type DatosSolicitud = {
   casaSlug: string;
@@ -34,10 +34,14 @@ export const MENSAJES = {
   tipoOtro: 'Escribe qué tipo de actividad es.',
   nombre: 'Escribe tu nombre y apellidos.',
   email: 'Escribe un correo válido.',
+  largo: 'Elige como mucho 31 días.',
   limite: 'Has enviado demasiadas solicitudes. Prueba dentro de una hora.',
 } as const;
 
-const fecha = z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, MENSAJES.fechas);
+const fecha = z
+  .string()
+  .trim()
+  .refine((f) => /^\d{4}-\d{2}-\d{2}$/.test(f) && sumarDias(f, 0) === f, MENSAJES.fechas);
 const texto = z.string().trim();
 
 const esquema = z
@@ -75,6 +79,7 @@ export function validarSolicitud(
     const { desde, hasta } = r.data;
     if (hasta < desde) errores.desde = MENSAJES.fechas;
     else if (desde < ctx.hoy) errores.desde = MENSAJES.pasado;
+    else if (hasta > sumarDias(desde, 30)) errores.desde = MENSAJES.largo;
     else if (!rangoLibre(desde, hasta, ctx.bloqueados)) errores.desde = MENSAJES.ocupado;
   }
   if (!r.success || Object.keys(errores).length) return { ok: false, errores };
