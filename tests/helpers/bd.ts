@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { db } from '@/db';
 import {
-  casas, centros, reservas, type Casa, type Centro, type NuevaCasa, type NuevaReserva, type Reserva,
+  casas, categoriasRecurso, centros, recursos, reservas, type NuevoRecurso, type Casa, type Centro, type NuevaCasa, type NuevaReserva, type Reserva,
 } from '@/db/esquema';
 
 export async function limpiarBD() {
@@ -39,4 +39,13 @@ export async function crearReservaPendiente(p: Partial<NuevaReserva> = {}): Prom
 export async function leerReserva(id: number): Promise<Reserva> {
   const [r] = await db.select().from(reservas).where(sql`${reservas.id} = ${id}`);
   return r;
+}
+
+export async function crearRecurso(categoria: string, p: Partial<NuevoRecurso> = {}, orden = 0) {
+  let [c] = await db.select().from(categoriasRecurso).where(sql`${categoriasRecurso.nombre} = ${categoria}`);
+  c ??= (await db.insert(categoriasRecurso).values({ nombre: categoria, orden }).returning())[0];
+  const [r] = await db.insert(recursos).values({
+    categoriaId: c.id, titulo: 'Recurso', tipo: 'pdf', url: 'https://example.com/a.pdf', ...p,
+  }).returning();
+  return { categoria: c, recurso: r };
 }

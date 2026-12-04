@@ -1,7 +1,7 @@
 import { and, asc, eq, gte, inArray, isNull, lte, notExists, or, type SQL } from 'drizzle-orm';
 import { db } from '@/db';
 import { diasEntre } from '@/lib/fechas';
-import { actividades, casas, centros, reservas } from '@/db/esquema';
+import { actividades, casas, categoriasRecurso, centros, recursos, reservas } from '@/db/esquema';
 
 export type CasaResumen = { slug: string; nombre: string; codigo: string; color: string; solicitable: boolean };
 
@@ -151,4 +151,34 @@ export async function solicitudEnviada(id: number) {
     .from(reservas).innerJoin(casas, eq(casas.id, reservas.casaId))
     .where(and(eq(reservas.id, id), eq(reservas.origen, 'web')));
   return r ?? null;
+}
+
+export type RecursoPublico = { id: number; titulo: string; descripcion: string; tipo: 'pdf' | 'video' | 'web'; url: string };
+
+const plano = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+export async function categoriasRecursos(): Promise<{ id: number; nombre: string }[]> {
+  return db.select({ id: categoriasRecurso.id, nombre: categoriasRecurso.nombre }).from(categoriasRecurso)
+    .orderBy(asc(categoriasRecurso.orden), asc(categoriasRecurso.id));
+}
+
+export async function recursosPublicos(f: { q?: string; categoria?: number }) {
+  const filas = await db
+    .select({
+      categoriaId: categoriasRecurso.id, categoriaNombre: categoriasRecurso.nombre,
+      id: recursos.id, titulo: recursos.titulo, descripcion: recursos.descripcion, tipo: recursos.tipo, url: recursos.url,
+    })
+    .from(recursos)
+    .innerJoin(categoriasRecurso, eq(categoriasRecurso.id, recursos.categoriaId))
+    .where(and(eq(recursos.visible, true), f.categoria ? eq(recursos.categoriaId, f.categoria) : undefined))
+    .orderBy(asc(categoriasRecurso.orden), asc(categoriasRecurso.id), asc(recursos.orden), asc(recursos.id));
+  const q = plano(f.q?.trim() ?? '');
+  const grupos: { categoria: { id: number; nombre: string }; recursos: RecursoPublico[] }[] = [];
+  for (const { categoriaId, categoriaNombre, ...r } of filas) {
+    if (q && !plano(`${r.titulo} ${r.descripcion}`).includes(q)) continue;
+    let g = grupos.at(-1);
+    if (g?.categoria.id !== categoriaId) grupos.push((g = { categoria: { id: categoriaId, nombre: categoriaNombre }, recursos: [] }));
+    g.recursos.push(r);
+  }
+  return grupos;
 }
