@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { casas } from '@/db/esquema';
 import { leerId, requireAdmin } from '@/lib/admin';
@@ -46,7 +46,7 @@ export async function guardarActividadAccion(_: EstadoForm, fd: FormData): Promi
   let casaId: number | null = null;
   if (casaTexto) {
     casaId = leerId(casaTexto);
-    const [c] = casaId === null ? [] : await db.select({ id: casas.id }).from(casas).where(eq(casas.id, casaId));
+    const [c] = casaId === null ? [] : await db.select({ id: casas.id }).from(casas).where(and(eq(casas.id, casaId), eq(casas.visible, true)));
     if (!c) errores.casaId = 'Elige una casa de la lista.';
   }
 

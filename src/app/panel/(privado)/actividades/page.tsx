@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { AccionFila } from '@/components/AccionFila';
 import { leerId, requireAdmin } from '@/lib/admin';
-import { actividadesPanel, casasSolicitables } from '@/lib/consultas';
+import { actividadesPanel, casasParaActividad } from '@/lib/consultas';
 import { fmtRango } from '@/lib/fechas';
 import { borrarActividadAccion, ocultarActividadAccion } from './acciones';
 import { FormularioActividad } from './FormularioActividad';
@@ -11,8 +11,9 @@ export const dynamic = 'force-dynamic';
 export default async function Actividades({ searchParams }: PageProps<'/panel/actividades'>) {
   await requireAdmin('/panel/actividades');
   const p = await searchParams;
-  const [lista, casas] = await Promise.all([actividadesPanel(), casasSolicitables()]);
+  const [lista, casas] = await Promise.all([actividadesPanel(), casasParaActividad()]);
   const editarId = leerId(typeof p.editar === 'string' ? p.editar : '');
+  const casaDe = (id: number | null) => casas.find((c) => c.id === id);
   const editar = lista.find((a) => a.id === editarId);
 
   return (
@@ -29,7 +30,7 @@ export default async function Actividades({ searchParams }: PageProps<'/panel/ac
                 </div>
                 <div className="sol-tags">
                   <span className={`tag ${a.visible ? 'tag-ocup' : 'tag-pend'}`}>{a.visible ? 'Visible' : 'Oculta'}</span>
-                  {a.casaId && casas.some((c) => c.id === a.casaId) && <span className="tag tag-ocup">Ocupa {casas.find((c) => c.id === a.casaId)!.nombre}</span>}
+                  {casaDe(a.casaId) && <span className="tag tag-ocup">{casaDe(a.casaId)!.solicitable ? 'Ocupa ' : ''}{casaDe(a.casaId)!.nombre}</span>}
                 </div>
                 <p className="sol-det">{a.lugar} · {a.para}</p>
                 <div className="sol-acc">

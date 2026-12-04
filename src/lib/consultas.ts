@@ -250,3 +250,8 @@ export async function ocupacionPanel(casaId: number): Promise<OcupacionPanel[]> 
 export async function actividadesPanel() {
   return db.select().from(actividades).orderBy(desc(actividades.desde), asc(actividades.id));
 }
+
+export async function casasParaActividad(): Promise<{ id: number; nombre: string; solicitable: boolean }[]> {
+  return db.select({ id: casas.id, nombre: casas.nombre, solicitable: casas.solicitable }).from(casas)
+    .where(eq(casas.visible, true)).orderBy(asc(casas.orden), asc(casas.nombre));
+}

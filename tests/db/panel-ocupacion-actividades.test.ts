@@ -115,3 +115,14 @@ test('ocupacionPanel: editable solo en origen panel; casasSolicitables excluye e
   expect(filas.map((f) => [f.origen, f.editable])).toEqual([['panel', true], ['web', false], ['actividad', false]]);
   expect(await casasSolicitables()).toHaveLength(1);
 });
+
+test('actividad en casa externa: conserva casaId, no crea reserva y la edición lo mantiene', async () => {
+  const externa = await crearCasa({ solicitable: false });
+  expect((await act.guardarActividadAccion({}, fd({ ...ACT, casaId: String(externa.id) }))).ok).toBe(true);
+  const [a] = await db.select().from(actividades);
+  expect(a.casaId).toBe(externa.id);
+  expect(await db.select().from(reservas)).toHaveLength(0);
+  expect((await act.guardarActividadAccion({}, fd({ ...ACT, id: String(a.id), titulo: 'Otro', casaId: String(externa.id) }))).ok).toBe(true);
+  expect((await db.select().from(actividades))[0]).toMatchObject({ titulo: 'Otro', casaId: externa.id });
+  expect(await db.select().from(reservas)).toHaveLength(0);
+});

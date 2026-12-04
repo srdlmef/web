@@ -6,7 +6,7 @@ import type { Actividad } from '@/db/esquema';
 import type { EstadoForm } from '@/lib/formularios';
 import { guardarActividadAccion } from './acciones';
 
-type Props = { casas: { id: number; nombre: string }[]; editar?: Actividad };
+type Props = { casas: { id: number; nombre: string; solicitable: boolean }[]; editar?: Actividad };
 
 export function FormularioActividad({ casas, editar }: Props) {
   const [estado, accion, enviando] = useActionState<EstadoForm, FormData>(guardarActividadAccion, {});
@@ -33,8 +33,8 @@ export function FormularioActividad({ casas, editar }: Props) {
       <label className="campo">
         <span>Casa (opcional)</span>
         <select key={v?.casaId} name="casaId" defaultValue={v?.casaId ?? editar?.casaId ?? ''} aria-invalid={!!e.casaId}>
-          <option value="">Sin casa de la delegación</option>
-          {casas.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+          <option value="">Sin casa</option>
+          {casas.map((c) => <option key={c.id} value={c.id}>{c.nombre}{c.solicitable ? '' : ' (se reserva en su web)'}</option>)}
         </select>
         <small className="nota">Si la casa se solicita por la web, la actividad ocupa sus fechas.</small>
         {e.casaId && <small className="error">{e.casaId}</small>}
