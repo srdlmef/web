@@ -1,19 +1,48 @@
 'use client';
 
-import { useActionState } from 'react';
-import type { EstadoForm } from '@/lib/formularios';
-import { subirFotoCasaAccion } from './acciones';
+import { upload } from '@vercel/blob/client';
+import { useRef, useState, useTransition } from 'react';
+import { guardarFotoCasaAccion } from './acciones';
+
+const TIPOS = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+const MAX = 10 * 1024 * 1024;
 
 export function FormularioFoto({ id }: { id: number }) {
-  const [estado, accion, enviando] = useActionState<EstadoForm, FormData>(subirFotoCasaAccion, {});
+  const [error, setError] = useState('');
+  const [subiendo, setSubiendo] = useState(false);
+  const [guardando, empezar] = useTransition();
+  const entrada = useRef<HTMLInputElement>(null);
+
+  async function subir(e: React.FormEvent) {
+    e.preventDefault();
+    const f = entrada.current?.files?.[0];
+    if (!f) return setError('Elige una imagen.');
+    if (!TIPOS.includes(f.type)) return setError('Sube una imagen JPG, PNG, WebP o AVIF.');
+    if (f.size > MAX) return setError('La imagen no puede superar los 10 MB.');
+    setError('');
+    setSubiendo(true);
+    try {
+      const blob = await upload(`casas/${f.name}`, f, { access: 'public', handleUploadUrl: '/api/subidas' });
+      const fd = new FormData();
+      fd.set('id', String(id));
+      fd.set('url', blob.url);
+      empezar(async () => {
+        const r = await guardarFotoCasaAccion(fd);
+        if (entrada.current && r.ok) entrada.current.value = '';
+        setError(r.errores?.foto ?? r.errores?.form ?? '');
+      });
+    } catch {
+      setError('No se pudo subir la imagen. Inténtalo de nuevo.');
+    }
+    setSubiendo(false);
+  }
+
   return (
-    <form action={accion} className="campo">
-      <input type="hidden" name="id" value={id} />
+    <form onSubmit={subir} className="campo">
       <span>Añadir foto</span>
-      <input type="file" name="foto" accept="image/*" required />
-      {estado.errores?.foto && <small className="error" role="alert">{estado.errores.foto}</small>}
-      {estado.errores?.form && <small className="error" role="alert">{estado.errores.form}</small>}
-      <button className="btn btn-corto" disabled={enviando}>{enviando ? 'Subiendo…' : 'Subir foto'}</button>
+      <input ref={entrada} type="file" accept={TIPOS.join(',')} required />
+      {error && <small className="error" role="alert">{error}</small>}
+      <button className="btn btn-corto" disabled={subiendo || guardando}>{subiendo ? 'Subiendo…' : 'Subir foto'}</button>
     </form>
   );
 }

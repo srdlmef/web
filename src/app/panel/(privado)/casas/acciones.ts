@@ -6,7 +6,8 @@ import { db } from '@/db';
 import { casas } from '@/db/esquema';
 import { leerId, requireAdmin } from '@/lib/admin';
 import { enlaceValido, esUnica, texto, valoresDe, type EstadoForm } from '@/lib/formularios';
-import { subirFichero } from '@/lib/subidas';
+import { del } from '@vercel/blob';
+import { esUrlBlob } from '@/lib/subidas';
 
 const DESDE = '/panel/casas';
 
@@ -42,10 +43,10 @@ export async function guardarCasaAccion(_: EstadoForm, fd: FormData): Promise<Es
   if (!/^#[0-9a-fA-F]{6}$/.test(color)) errores.color = 'Elige un color válido.';
   if (!zona) errores.zona = 'Escribe la zona.';
   if (!lugar) errores.lugar = 'Escribe el lugar.';
-  const plazas = plazasTexto ? Number(plazasTexto) : null;
-  if (plazas !== null && !(Number.isInteger(plazas) && plazas >= 1 && plazas <= 9999)) errores.plazas = 'Escribe un número de plazas entre 1 y 9999, o déjalo vacío.';
-  const orden = ordenTexto ? Number(ordenTexto) : 0;
-  if (!Number.isInteger(orden) || orden < 0 || orden > 9999) errores.orden = 'Escribe un número entre 0 y 9999.';
+  const plazas = plazasTexto && /^\d+$/.test(plazasTexto) ? Number(plazasTexto) : null;
+  if (plazasTexto && (plazas === null || plazas < 1 || plazas > 9999)) errores.plazas = 'Escribe un número de plazas entre 1 y 9999, o déjalo vacío.';
+  const orden = !ordenTexto ? 0 : /^\d+$/.test(ordenTexto) ? Number(ordenTexto) : -1;
+  if (orden < 0 || orden > 9999) errores.orden = 'Escribe un número entre 0 y 9999.';
   if (urlExterna && !enlaceValido(urlExterna)) errores.urlExterna = 'Escribe un enlace completo, con https://.';
 
   if (Object.keys(errores).length) return { errores, valores: valoresDe(fd) };
@@ -64,7 +65,7 @@ export async function guardarCasaAccion(_: EstadoForm, fd: FormData): Promise<Es
     }
   } catch (e) {
     if (!esUnica(e)) throw e;
-    return { errores: { nombre: 'Ya existe una casa con un nombre igual.' }, valores: valoresDe(fd) };
+    return { errores: { nombre: 'Ya existe una casa con un nombre parecido.' }, valores: valoresDe(fd) };
   }
   return { ok: true };
 }
@@ -77,19 +78,12 @@ export async function ocultarCasaAccion(fd: FormData): Promise<EstadoForm> {
   return c ? { ok: true } : { errores: { form: 'Esta casa ya no existe.' } };
 }
 
-export async function subirFotoCasaAccion(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
+export async function guardarFotoCasaAccion(fd: FormData): Promise<EstadoForm> {
   await requireAdmin(DESDE);
   const id = leerId(fd.get('id'));
-  const foto = fd.get('foto');
-  if (id === null) return { errores: { form: 'Esta casa no existe.' } };
-  if (!(foto instanceof File) || foto.size === 0) return { errores: { foto: 'Elige una imagen.' } };
-  let url: string;
-  try {
-    url = await subirFichero(foto, 'casas');
-  } catch (e) {
-    return { errores: { foto: e instanceof Error ? e.message : 'No se pudo subir la imagen.' } };
-  }
-  const [c] = await db.update(casas).set({ fotos: sql`array_append(${casas.fotos}, ${url})` }).where(eq(casas.id, id)).returning({ slug: casas.slug });
+  const url = texto(fd, 'url', 1000);
+  if (!esUrlBlob(url, 'casas')) return { errores: { foto: 'La foto no es válida.' } };
+  const [c] = id === null ? [] : await db.update(casas).set({ fotos: sql`array_append(${casas.fotos}, ${url})` }).where(eq(casas.id, id)).returning({ slug: casas.slug });
   revalidar(c?.slug);
   return c ? { ok: true } : { errores: { form: 'Esta casa ya no existe.' } };
 }
@@ -99,6 +93,7 @@ export async function quitarFotoCasaAccion(fd: FormData): Promise<EstadoForm> {
   const id = leerId(fd.get('id'));
   const url = texto(fd, 'url', 1000);
   const [c] = id === null ? [] : await db.update(casas).set({ fotos: sql`array_remove(${casas.fotos}, ${url})` }).where(eq(casas.id, id)).returning({ slug: casas.slug });
+  if (c && esUrlBlob(url, 'casas')) await del(url).catch(() => {});
   revalidar(c?.slug);
   return c ? { ok: true } : { errores: { form: 'Esta casa ya no existe.' } };
 }

@@ -8,12 +8,16 @@ const sesion = vi.hoisted(() => ({ actual: null as null | { user?: { email?: str
 vi.mock('@/auth', () => ({ auth: async () => sesion.actual }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 const put = vi.hoisted(() => vi.fn(async (nombre: string) => ({ url: `https://blob.test/${nombre}` })));
-vi.mock('@vercel/blob', () => ({ put }));
+const del = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock('@vercel/blob', () => ({ put, del }));
+const handleUpload = vi.hoisted(() => vi.fn());
+vi.mock('@vercel/blob/client', () => ({ handleUpload }));
 
 const ca = await import('@/app/panel/(privado)/casas/acciones');
 const ce = await import('@/app/panel/(privado)/centros/acciones');
 const act = await import('@/app/panel/(privado)/actividades/acciones');
-const { subirFichero } = await import('@/lib/subidas');
+const { subirFichero, esUrlBlob } = await import('@/lib/subidas');
+const ruta = await import('@/app/api/subidas/route');
 const { centrosActivos, casasParaActividad } = await import('@/lib/consultas');
 
 beforeEach(async () => {
@@ -29,6 +33,7 @@ const fd = (p: Record<string, string | File>) => {
   return f;
 };
 const redirigeAEntrar = expect.objectContaining({ message: 'NEXT_REDIRECT', digest: expect.stringContaining('/panel/entrar') });
+const FOTO = (n: string) => `https://abc.public.blob.vercel-storage.com/casas/${n}`;
 const CASA = { nombre: 'Molino Pb', codigo: 'mp', color: '#2446b3', zona: 'Madrid', lugar: 'Pozuelo', plazas: '30' };
 
 test('sin sesión ninguna acción escribe', async () => {
@@ -36,7 +41,7 @@ test('sin sesión ninguna acción escribe', async () => {
   sesion.actual = null;
   await expect(ca.guardarCasaAccion({}, fd(CASA))).rejects.toEqual(redirigeAEntrar);
   await expect(ca.ocultarCasaAccion(fd({ id: String(casa.id), visible: 'false' }))).rejects.toEqual(redirigeAEntrar);
-  await expect(ca.subirFotoCasaAccion({}, fd({ id: String(casa.id), foto: new File(['x'], 'a.png', { type: 'image/png' }) }))).rejects.toEqual(redirigeAEntrar);
+  await expect(ca.guardarFotoCasaAccion(fd({ id: String(casa.id), url: FOTO('a.png') }))).rejects.toEqual(redirigeAEntrar);
   await expect(ca.quitarFotoCasaAccion(fd({ id: String(casa.id), url: 'u' }))).rejects.toEqual(redirigeAEntrar);
   await expect(ce.guardarCentroAccion({}, fd({ nombre: 'X' }))).rejects.toEqual(redirigeAEntrar);
   await expect(ce.activarCentroAccion(fd({ id: '1', activo: 'false' }))).rejects.toEqual(redirigeAEntrar);
@@ -78,6 +83,7 @@ test('editar conserva el slug y ocultar/mostrar cambia visible', async () => {
 test('subirFichero rechaza un text/plain antes de llamar a Blob', async () => {
   await expect(subirFichero(new File(['hola'], 'a.txt', { type: 'text/plain' }), 'casas')).rejects.toThrow();
   await expect(subirFichero(new File(['x'], 'a.png', { type: 'image/png' }), 'recursos')).rejects.toThrow();
+  await expect(subirFichero(new File(['<svg/>'], 'a.svg', { type: 'image/svg+xml' }), 'casas')).rejects.toThrow();
   await expect(subirFichero(new File([new Uint8Array(10 * 1024 * 1024 + 1)], 'a.png', { type: 'image/png' }), 'casas')).rejects.toThrow();
   expect(put).not.toHaveBeenCalled();
   const url = await subirFichero(new File(['x'], 'a.png', { type: 'image/png' }), 'casas');
@@ -85,16 +91,41 @@ test('subirFichero rechaza un text/plain antes de llamar a Blob', async () => {
   expect(put).toHaveBeenCalledWith(expect.stringMatching(/^casas\//), expect.anything(), { access: 'public', addRandomSuffix: true });
 });
 
-test('subir y quitar foto de casa', async () => {
+test('guardar y quitar foto de casa', async () => {
   const casa = await crearCasa();
-  const mal = await ca.subirFotoCasaAccion({}, fd({ id: String(casa.id), foto: new File(['x'], 'a.txt', { type: 'text/plain' }) }));
-  expect(mal.errores?.foto).toBeTruthy();
-  const r = await ca.subirFotoCasaAccion({}, fd({ id: String(casa.id), foto: new File(['x'], 'a.png', { type: 'image/png' }) }));
-  expect(r.ok).toBe(true);
+  expect((await ca.guardarFotoCasaAccion(fd({ id: String(casa.id), url: 'https://evil.com/casas/a.png' }))).errores?.foto).toBeTruthy();
+  expect((await ca.guardarFotoCasaAccion(fd({ id: '9999', url: FOTO('a.png') }))).errores?.form).toBeTruthy();
+  expect((await ca.guardarFotoCasaAccion(fd({ id: String(casa.id), url: FOTO('a.png') }))).ok).toBe(true);
   const [c] = await db.select().from(casas).where(eq(casas.id, casa.id));
-  expect(c.fotos).toHaveLength(1);
+  expect(c.fotos).toEqual([FOTO('a.png')]);
   await ca.quitarFotoCasaAccion(fd({ id: String(casa.id), url: c.fotos[0] }));
   expect((await db.select().from(casas))[0].fotos).toEqual([]);
+  expect(del).toHaveBeenCalledWith(FOTO('a.png'));
+});
+
+test('esUrlBlob', () => {
+  expect(esUrlBlob(FOTO('a.png'), 'casas')).toBe(true);
+  expect(esUrlBlob('http://abc.public.blob.vercel-storage.com/casas/a.png', 'casas')).toBe(false);
+  expect(esUrlBlob('https://abc.example.com/casas/a.png', 'casas')).toBe(false);
+  expect(esUrlBlob(FOTO('a.png'), 'recursos')).toBe(false);
+  expect(esUrlBlob('https://abc.public.blob.vercel-storage.com.evil.com/casas/a.png', 'casas')).toBe(false);
+  expect(esUrlBlob('nada', 'casas')).toBe(false);
+});
+
+test('ruta de subidas: solo admin y solo carpetas conocidas', async () => {
+  handleUpload.mockImplementation(async ({ onBeforeGenerateToken }) => ({ type: 'ok', cfg: await onBeforeGenerateToken((globalThis as { __p?: string }).__p!) }));
+  const llamar = (p: string) => {
+    (globalThis as { __p?: string }).__p = p;
+    return ruta.POST(new Request('http://x/api/subidas', { method: 'POST', body: '{}' }));
+  };
+  expect((await llamar('casas/a.png')).status).toBe(200);
+  const ok = await (await llamar('recursos/a.pdf')).json();
+  expect(ok.cfg).toMatchObject({ allowedContentTypes: ['application/pdf'], maximumSizeInBytes: 10485760, addRandomSuffix: true });
+  expect((await llamar('otra/a.png')).status).toBe(400);
+  sesion.actual = { user: { email: 'otra@example.com' } };
+  expect((await llamar('casas/a.png')).status).toBe(400);
+  sesion.actual = null;
+  expect((await llamar('casas/a.png')).status).toBe(400);
 });
 
 test('centros: crear, duplicado, renombrar, desactivar conserva el nombre en reservas', async () => {
