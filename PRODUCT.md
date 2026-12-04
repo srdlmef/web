@@ -44,6 +44,7 @@ Sustituye a un tablero de Padlet que no resulta útil y a un Apps Script de cale
 
 - Nombre visible: **San Rafael MEF**.
 - Logo: un icono de pez, diseñado para este proyecto. No hay colores, tipografía ni identidad previa que respetar.
+- Dirección visual elegida por la responsable (diciembre de 2026): **propuesta B · Credencial** (`prototipos/b-credencial.html`), con las fechas y los sellos rectos, sin girar.
 
 ## Evidence on Hand
 

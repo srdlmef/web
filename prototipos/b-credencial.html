@@ -36,8 +36,7 @@
 /* sello de fecha */
 .ev { grid-template-columns: 72px 1fr auto; padding: 16px 0; }
 .sello-fecha { width: 64px; height: 64px; border-radius: 50%; border: 3px double var(--accent); color: var(--accent);
-  display: grid; place-content: center; text-align: center; line-height: 1; transform: rotate(-6deg); }
-.ev:nth-child(even) .sello-fecha { transform: rotate(5deg); }
+  display: grid; place-content: center; text-align: center; line-height: 1; }
 .sello-fecha b { font: 800 17px/1 var(--font-head); letter-spacing: -0.02em; }
 .sello-fecha i { font-style: normal; font-size: 13px; font-weight: 600; margin-top: 3px; }
 .ev.is-pend .sello-fecha { border: 2px dashed var(--stamp-red); color: var(--stamp-red); }
@@ -47,7 +46,7 @@
 
 /* días como sellos */
 .d-ocup { background: transparent; color: var(--accent); text-decoration: none; font-weight: 700; }
-.d-ocup::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; border: 3px double var(--accent); transform: rotate(-12deg); }
+.d-ocup::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; border: 3px double var(--accent); }
 .d-pend { background: transparent; color: var(--stamp-red); outline: none; }
 .d-pend::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 2px dashed var(--stamp-red); }
 .lg-ocup { background: transparent; border: 3px double var(--accent); border-radius: 50%; }
@@ -57,11 +56,11 @@
 
 .casa-link { box-shadow: 0 1px 2px rgb(24 33 74 / .06); }
 .sello-grande { width: 150px; height: 150px; border-radius: 50%; border: 5px double var(--stamp-red); color: var(--stamp-red);
-  display: grid; place-content: center; justify-items: center; gap: 2px; transform: rotate(-9deg); margin: 8px 0 4px; }
+  display: grid; place-content: center; justify-items: center; gap: 2px; margin: 8px 0 4px; }
 .sello-grande .pez { width: 46px; height: 28px; }
 .sello-grande span { font: 800 20px/1 var(--font-head); text-transform: uppercase; letter-spacing: .06em; }
 .sello-grande small { font-weight: 700; font-size: 14px; }
-.login-pez { width: 96px; height: 96px; border-radius: 50%; border: 3px double var(--accent); display: grid; place-items: center; transform: rotate(-6deg); }
+.login-pez { width: 96px; height: 96px; border-radius: 50%; border: 3px double var(--accent); display: grid; place-items: center; }
 @media (min-width: 900px) { .ev { grid-template-columns: 88px 1fr auto; } }
 </style>
 </head>
