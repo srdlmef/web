@@ -1,5 +1,6 @@
-import { and, asc, eq, gte, inArray, isNull, or } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, isNull, lte, notExists, or, type SQL } from 'drizzle-orm';
 import { db } from '@/db';
+import { diasEntre } from '@/lib/fechas';
 import { actividades, casas, centros, reservas } from '@/db/esquema';
 
 export type CasaResumen = { slug: string; nombre: string; codigo: string; color: string; solicitable: boolean };
@@ -80,4 +81,55 @@ export async function proximaOcupacionPorCasa(hoy: string) {
     const r = ocupadas.find((o) => o.casaId === id);
     return { ...c, proxima: r ? { desde: r.desde, hasta: r.hasta } : null };
   });
+}
+
+export type CasaPublica = {
+  id: number; slug: string; nombre: string; codigo: string; color: string; solicitable: boolean;
+  zona: string; lugar: string; plazas: number | null; descripcion: string; fotos: string[]; urlExterna: string | null;
+};
+
+const publica = { id: casas.id, ...resumen, zona: casas.zona, lugar: casas.lugar, plazas: casas.plazas, descripcion: casas.descripcion, fotos: casas.fotos, urlExterna: casas.urlExterna };
+const ordenCasas = [asc(casas.orden), asc(casas.nombre)];
+
+export async function buscarCasas(f: { zona?: string; plazas?: number; desde?: string; hasta?: string }) {
+  const comunes = [
+    eq(casas.visible, true),
+    f.zona ? eq(casas.zona, f.zona) : undefined,
+    f.plazas ? gte(casas.plazas, f.plazas) : undefined,
+  ];
+  const libre: SQL | undefined = f.desde && f.hasta
+    ? notExists(db.select({ x: reservas.id }).from(reservas)
+      .where(and(eq(reservas.casaId, casas.id), activa, lte(reservas.desde, f.hasta), gte(reservas.hasta, f.desde))))
+    : undefined;
+  const [solicitables, otras] = await Promise.all([
+    db.select(publica).from(casas).where(and(...comunes, eq(casas.solicitable, true), libre)).orderBy(...ordenCasas),
+    db.select(publica).from(casas).where(and(...comunes, eq(casas.solicitable, false))).orderBy(...ordenCasas),
+  ]);
+  return { solicitables, otras };
+}
+
+export async function zonas(): Promise<string[]> {
+  const r = await db.selectDistinct({ zona: casas.zona }).from(casas).where(eq(casas.visible, true)).orderBy(asc(casas.zona));
+  return r.map((x) => x.zona);
+}
+
+export async function casaPorSlug(slug: string): Promise<CasaPublica | null> {
+  const [c] = await db.select(publica).from(casas).where(and(eq(casas.slug, slug), eq(casas.visible, true)));
+  return c ?? null;
+}
+
+export async function ocupacionCasa(casaId: number, desde: string, hasta: string) {
+  const rs = await db
+    .select({ desde: reservas.desde, hasta: reservas.hasta, texto: reservas.tipoActividad, centro: centros.nombre, centroOtro: reservas.centroOtro, estado: reservas.estado })
+    .from(reservas)
+    .leftJoin(centros, eq(centros.id, reservas.centroId))
+    .where(and(eq(reservas.casaId, casaId), activa, lte(reservas.desde, hasta), gte(reservas.hasta, desde)))
+    .orderBy(asc(reservas.desde));
+  return rs.map((r) => ({ desde: r.desde, hasta: r.hasta, texto: r.texto, centro: r.centro ?? r.centroOtro ?? '', pendiente: r.estado === 'pendiente' }));
+}
+
+export async function diasBloqueados(casaId: number, hoy: string): Promise<string[]> {
+  const rs = await db.select({ desde: reservas.desde, hasta: reservas.hasta }).from(reservas)
+    .where(and(eq(reservas.casaId, casaId), activa, gte(reservas.hasta, hoy)));
+  return [...new Set(rs.flatMap((r) => diasEntre(r.desde < hoy ? hoy : r.desde, r.hasta)))].sort();
 }

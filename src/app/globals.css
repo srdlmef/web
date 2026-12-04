@@ -270,3 +270,6 @@ button.d:disabled { cursor: not-allowed; }
 a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 .pie { max-width: 1120px; margin: 0 auto; padding: 0 16px 24px; text-align: center; font-size: 13px; }
 .pie a { color: var(--muted); }
+
+.fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 0 0 16px; }
+.fotos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-card); }
