@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { rangoLibre, sumarDias, TIPOS } from './fechas';
+import { esFechaValida, rangoLibre, sumarDias, TIPOS } from './fechas';
 
 export type DatosSolicitud = {
   casaSlug: string;
@@ -41,7 +41,7 @@ export const MENSAJES = {
 const fecha = z
   .string()
   .trim()
-  .refine((f) => /^\d{4}-\d{2}-\d{2}$/.test(f) && sumarDias(f, 0) === f, MENSAJES.fechas);
+  .refine(esFechaValida, MENSAJES.fechas);
 const texto = z.string().trim();
 
 const esquema = z

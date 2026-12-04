@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   diasEntre,
+  esFechaValida,
   fmtLargo,
   fmtMes,
   fmtRango,
@@ -58,5 +59,13 @@ describe('fechas', () => {
 
   it('TIPOS', () => {
     expect(TIPOS).toEqual(['Curso de retiro sr', 'Curso de retiro sg', 'Convivencia', 'Jornadas de reflexión']);
+  });
+});
+
+describe('esFechaValida', () => {
+  it('acepta fechas reales y rechaza imposibles o mal formadas', () => {
+    expect(esFechaValida('2027-02-28')).toBe(true);
+    expect(esFechaValida('2028-02-29')).toBe(true);
+    for (const f of ['2027-02-31', '2027-13-01', '2027-2-3', 'abc', '']) expect(esFechaValida(f)).toBe(false);
   });
 });

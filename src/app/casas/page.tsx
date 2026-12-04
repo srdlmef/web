@@ -1,11 +1,10 @@
 import Link from 'next/link';
 import { Chip } from '@/components/Chip';
 import { buscarCasas, zonas, type CasaPublica } from '@/lib/consultas';
+import { leerFiltrosCasas } from '@/lib/filtros-casas';
 import { fmtRango, hoyMadrid } from '@/lib/fechas';
 
 export const dynamic = 'force-dynamic';
-
-const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
 function Tarjeta({ c }: { c: CasaPublica }) {
   return (
@@ -21,13 +20,8 @@ function Tarjeta({ c }: { c: CasaPublica }) {
 
 export default async function Casas({ searchParams }: PageProps<'/casas'>) {
   const q = await searchParams;
-  const un = (k: string) => (typeof q[k] === 'string' ? (q[k] as string) : '');
-  const zona = un('zona');
-  const plazas = Number(un('plazas')) || 0;
+  const { zona, plazas, desde, hasta, rango } = leerFiltrosCasas(q);
   const hoy = hoyMadrid();
-  const desde = FECHA.test(un('desde')) ? un('desde') : '';
-  const hasta = FECHA.test(un('hasta')) ? un('hasta') : '';
-  const rango = !!desde && !!hasta && hasta >= desde;
 
   const [lista, todasZonas] = await Promise.all([
     buscarCasas({ zona: zona || undefined, plazas: plazas || undefined, desde: rango ? desde : undefined, hasta: rango ? hasta : undefined }),

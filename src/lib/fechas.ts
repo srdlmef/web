@@ -23,6 +23,8 @@ export const sumarDias = (f: string, n: number) => {
   return iso(d);
 };
 
+export const esFechaValida = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && sumarDias(s, 0) === s;
+
 export const diasEntre = (desde: string, hasta: string) => {
   const out: string[] = [];
   for (let s = desde; s <= hasta; s = sumarDias(s, 1)) out.push(s);
