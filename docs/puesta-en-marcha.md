@@ -1,0 +1,105 @@
+# Puesta en marcha de San Rafael MEF
+
+Guía paso a paso para dejar la web funcionando. Todo se hace con la cuenta **srdlmef** (`srdlmef@gmail.com`). Las claves se copian directamente a Vercel; nunca se pegan en el repositorio ni se mandan por correo o chat.
+
+Tiempo estimado: una hora. Ve apuntando cada valor en un bloc de notas temporal y bórralo al terminar.
+
+## 1. Crear la base de datos (Neon)
+
+1. Entra en <https://neon.com> e inicia sesión con la cuenta de Google de srdlmef.
+2. Pulsa **Create project**. Nombre: `san-rafael-mef`. Región: **Europe (Frankfurt)**. Plan gratuito (Free).
+3. En el panel del proyecto pulsa **Connect**. Activa la opción **Connection pooling** (conexión «pooled»).
+4. Copia la cadena que empieza por `postgresql://` y contiene `-pooler` en el nombre del servidor. Será el valor de `DATABASE_URL`.
+
+## 2. Contraseña de aplicación de Gmail
+
+La web manda los correos desde `srdlmef@gmail.com`. Para ello Gmail necesita una contraseña de aplicación (no es la contraseña normal).
+
+1. Entra en <https://myaccount.google.com/security> con srdlmef.
+2. Activa la **Verificación en dos pasos** si no lo está (es obligatoria para el paso siguiente).
+3. Entra en <https://myaccount.google.com/apppasswords>, escribe como nombre `web san rafael` y pulsa **Crear**.
+4. Copia las 16 letras que aparecen (sin espacios). Será el valor de `GMAIL_APP_PASSWORD`. Google solo la muestra una vez.
+
+## 3. Importar el proyecto en Vercel
+
+1. Entra en <https://vercel.com> con srdlmef y pulsa **Add New… → Project**.
+2. Elige el repositorio `srdlmef/web` y pulsa **Import**.
+3. En **Settings → General → Node.js Version** elige **22.x** o superior (la web lo necesita).
+4. Todavía no pulses Deploy con las variables vacías: continúa con los pasos 4 a 6 y vuelve aquí. (Si ya se desplegó, no pasa nada: se redespliega después.)
+5. Anota la dirección del proyecto, del tipo `https://<proyecto>.vercel.app`. Se usa en el paso siguiente y en `APP_URL`.
+
+## 4. Cliente OAuth de Google (para entrar al panel)
+
+1. Entra en <https://console.cloud.google.com> con srdlmef y crea un proyecto nuevo: `San Rafael MEF`.
+2. Menú **APIs y servicios → Pantalla de consentimiento de OAuth**. Tipo de usuario: **Externo**. Rellena el nombre de la aplicación (`San Rafael MEF`) y el correo de contacto (srdlmef). Guarda.
+3. Menú **Credenciales → Crear credenciales → ID de cliente de OAuth**. Tipo de aplicación: **Aplicación web**.
+4. En **URI de redireccionamiento autorizados** añade exactamente:
+   `https://<proyecto>.vercel.app/api/auth/callback/google`
+   (con la dirección real de Vercel del paso 3).
+5. Crea el cliente. Copia el **ID de cliente** (`AUTH_GOOGLE_ID`) y el **Secreto** (`AUTH_GOOGLE_SECRET`).
+6. Solo entran en el panel los correos de `ADMIN_EMAILS` y con la cuenta de Google verificada.
+
+## 5. Almacén de ficheros (Blob)
+
+Las fotos y PDF que se suben desde el panel van a Vercel Blob.
+
+1. En el proyecto de Vercel: pestaña **Storage → Create Database → Blob**. Nombre: `san-rafael-blob`.
+2. Conéctalo al proyecto (**Connect Project**). Vercel crea solo la variable `BLOB_READ_WRITE_TOKEN`.
+3. Para la importación (paso 8) necesitas ese valor: en **Settings → Environment Variables** pulsa el ojo junto a `BLOB_READ_WRITE_TOKEN` y cópialo.
+
+## 6. Variables de entorno en Vercel
+
+En **Settings → Environment Variables** crea cada una (marca Production y Preview):
+
+| Variable | Valor |
+| --- | --- |
+| `DATABASE_URL` | La cadena *pooled* de Neon (paso 1) |
+| `AUTH_SECRET` | Genera uno con `openssl rand -base64 32` en una terminal |
+| `AUTH_GOOGLE_ID` | ID de cliente (paso 4) |
+| `AUTH_GOOGLE_SECRET` | Secreto del cliente (paso 4) |
+| `AUTH_TRUST_HOST` | `true` |
+| `ADMIN_EMAILS` | `srdlmef@gmail.com` (varios correos separados por comas) |
+| `GMAIL_USER` | `srdlmef@gmail.com` |
+| `GMAIL_APP_PASSWORD` | La contraseña de aplicación (paso 2) |
+| `MAIL_TRANSPORT` | `smtp` |
+| `CRON_SECRET` | Otro valor generado con `openssl rand -base64 32` |
+| `APP_URL` | `https://<proyecto>.vercel.app` |
+| `BLOB_READ_WRITE_TOKEN` | Ya creada por Vercel en el paso 5 |
+
+Después, en **Deployments**, abre el último despliegue y pulsa **Redeploy** para que tome las variables. Cada vez que cambies una variable hay que redesplegar.
+
+El recordatorio diario de solicitudes pendientes lo lanza Vercel solo (está en `vercel.json`) y usa `CRON_SECRET` automáticamente.
+
+## 7. Crear las tablas (migraciones)
+
+Se hace una sola vez, desde un ordenador con el código y Node 22+ y pnpm (lo hace la persona técnica de la delegación):
+
+1. `pnpm i`
+2. `DATABASE_URL="<cadena pooled de Neon>" pnpm db:migrate`
+
+La migración activa la extensión `btree_gist` en Neon (está permitida) y crea todas las tablas.
+
+## 8. Importar los datos del Excel y los recursos
+
+También una sola vez, desde el mismo ordenador:
+
+1. Crea un fichero `.env.local` (no se sube al repositorio) con:
+   ```
+   DATABASE_URL=<cadena pooled de Neon>
+   BLOB_READ_WRITE_TOKEN=<token del paso 5>
+   ```
+2. Deja los 9 PDF de recursos en la carpeta `.import/recursos/`. Esa carpeta no está en el repositorio: los PDF solo existen en el ordenador de quien desarrolló la web, hay que pedírselos.
+3. Ejecuta: `pnpm importar <ruta-al-Excel>` (por ejemplo `pnpm importar ~/Descargas/eventos.xlsx`). El Excel nunca se sube al repositorio.
+4. Al terminar muestra un resumen: reservas y actividades nuevas, choques y filas a revisar. Se puede repetir sin miedo: no duplica lo ya importado.
+5. Si no pusiste `BLOB_READ_WRITE_TOKEN`, los PDF salen como «sin subir»; vuelve a ejecutar el comando con el token y se suben.
+6. Tres recursos de listas de libros eran imágenes y no se importan: la responsable los sube como PDF desde **Panel → Recursos**.
+
+## 9. Comprobaciones finales (a mano, en el despliegue de Vercel)
+
+- [ ] Mandar una solicitud real de casa con un correo propio.
+- [ ] Comprobar que llegan los dos correos (a la solicitante y a la delegación).
+- [ ] Entrar al panel con `srdlmef@gmail.com` y aceptar la solicitud.
+- [ ] Comprobar que llega el correo de «aprobada».
+- [ ] Entrar con otra cuenta de Google y ver «Esta cuenta no tiene acceso».
+- [ ] En Vercel, **Settings → Cron Jobs**, pulsar **Run** en `/api/cron/recordatorio` y comprobar que responde bien.
+- [ ] Subir una foto y un PDF desde el panel.

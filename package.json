@@ -39,5 +39,8 @@
     "typescript": "^5",
     "vitest": "^5.1.2"
   },
-  "packageManager": "pnpm@12.25.1"
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=22"
+  }
 }
