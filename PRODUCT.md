@@ -28,7 +28,7 @@ Sustituye a un tablero de Padlet que no resulta útil y a un Apps Script de cale
 
 ## Operating Context
 
-- Flujo de solicitud: la directora elige centro (lista de la delegación u "Otro" con nombre libre), tipo de actividad (curso de retiro, convivencia, jornadas de reflexión u "Otro" especificado), nombre y apellidos de contacto, correo de contacto y rango de fechas (no se pueden elegir fechas ocupadas). Al enviarla, las fechas quedan como pendientes; la solicitante recibe un correo diciendo que la responsable confirmará; srdlmef@gmail.com recibe un aviso para aprobar o denegar en el panel. Al resolver, la solicitante recibe correo de aprobada o denegada (con motivo).
+- Flujo de solicitud: la directora elige centro (lista de la delegación u "Otro" con nombre libre), tipo de actividad (curso de retiro sr, curso de retiro sg, convivencia, jornadas de reflexión u "Otro" especificado), nombre y apellidos de contacto, correo de contacto y rango de fechas (no se pueden elegir fechas ocupadas). Al enviarla, las fechas quedan como pendientes; la solicitante recibe un correo diciendo que la responsable confirmará; srdlmef@gmail.com recibe un aviso para aprobar o denegar en el panel. Al resolver, la solicitante recibe correo de aprobada o denegada (con motivo).
 - Las actividades de la delegación son solo informativas (sin inscripción por ahora).
 - Los datos de partida vienen de Excel que la responsable irá pasando (calendario 26-27, fechas CRT, calendario de casas) y del Padlet actual.
 
