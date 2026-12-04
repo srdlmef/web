@@ -11,10 +11,11 @@ import { datosDeFormulario, MENSAJES, validarSolicitud } from '@/lib/validacion'
 export type EstadoFormulario = { errores?: Partial<Record<string, string>>; valores?: Record<string, string> };
 
 export async function solicitar(_prev: EstadoFormulario, fd: FormData): Promise<EstadoFormulario> {
-  if (fd.get('web')) redirect('/solicitud-enviada');
+  if (fd.get('campo_extra')) redirect('/solicitud-enviada');
   const valores = datosDeFormulario(fd);
-  const ip = (await headers()).get('x-forwarded-for')?.split(',')[0].trim() ?? '';
-  if (!(await permitirSolicitud(ip))) return { errores: { form: MENSAJES.limite }, valores };
+  const h = await headers();
+  const ip = h.get('x-forwarded-for')?.split(',')[0].trim() || h.get('x-real-ip')?.trim();
+  if (ip && !(await permitirSolicitud(ip))) return { errores: { form: MENSAJES.limite }, valores };
 
   const casa = await casaPorSlug(valores.casaSlug);
   if (!casa?.solicitable) return { errores: { form: 'Esta casa no se puede solicitar.' }, valores };

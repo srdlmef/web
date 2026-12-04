@@ -1,19 +1,17 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { MesGrid, type EstadoDia } from '@/components/MesGrid';
 import { diasEntre, fmtLargo, fmtMes, mesSiguiente, rangoLibre, sumarDias } from '@/lib/fechas';
 import { MENSAJES } from '@/lib/validacion';
 
-type Props = { bloqueados: string[]; hoy: string; error?: string };
+type Props = { dias: Record<string, EstadoDia>; bloqueados: Set<string>; hoy: string; error?: string };
 
-export function SelectorFechas({ bloqueados, hoy, error }: Props) {
+export function SelectorFechas({ dias, bloqueados: bloq, hoy, error }: Props) {
   const actual = hoy.slice(0, 7);
   const [mes, setMes] = useState(actual);
   const [sel, setSel] = useState<{ a: string; b?: string } | null>(null);
   const [aviso, setAviso] = useState('');
-  const bloq = useMemo(() => new Set(bloqueados), [bloqueados]);
-  const dias = useMemo(() => Object.fromEntries(bloqueados.map((d): [string, EstadoDia] => [d, 'ocupado'])), [bloqueados]);
   const vigente = sel && rangoLibre(sel.a, sel.b ?? sel.a, bloq) ? sel : null;
 
   function elegir(d: string) {

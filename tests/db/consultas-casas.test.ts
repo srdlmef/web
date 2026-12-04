@@ -1,7 +1,7 @@
 import { beforeEach, afterAll, expect, test } from 'vitest';
 import { db, pool } from '@/db';
 import { reservas } from '@/db/esquema';
-import { buscarCasas, casaPorSlug, diasBloqueados, ocupacionCasa, zonas } from '@/lib/consultas';
+import { buscarCasas, casaPorSlug, diasBloqueados, estadoDias, ocupacionCasa, zonas } from '@/lib/consultas';
 import { crearCasa, crearReservaPendiente, limpiarBD, reservaBase } from '../helpers/bd';
 
 beforeEach(limpiarBD);
@@ -73,4 +73,14 @@ test('diasBloqueados da los días desde hoy de pendientes y aprobadas', async ()
   await crearReservaPendiente({ casaId: c.id, desde: '2027-03-20', hasta: '2027-03-20' });
   await db.insert(reservas).values(reservaBase(c, '2027-03-25', '2027-03-26', 'cancelada'));
   expect(await diasBloqueados(c.id, '2027-03-10')).toEqual(['2027-03-10', '2027-03-11', '2027-03-20']);
+});
+
+test('estadoDias marca pendiente u ocupado desde hoy', async () => {
+  const c = await crearCasa();
+  await db.insert(reservas).values(reservaBase(c, '2027-03-08', '2027-03-11', 'aprobada'));
+  await crearReservaPendiente({ casaId: c.id, desde: '2027-03-12', hasta: '2027-03-13' });
+  await db.insert(reservas).values(reservaBase(c, '2027-03-25', '2027-03-26', 'cancelada'));
+  expect(await estadoDias(c.id, '2027-03-10')).toEqual({
+    '2027-03-10': 'ocupado', '2027-03-11': 'ocupado', '2027-03-12': 'pendiente', '2027-03-13': 'pendiente',
+  });
 });

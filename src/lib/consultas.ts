@@ -128,10 +128,18 @@ export async function ocupacionCasa(casaId: number, desde: string, hasta: string
   return rs.map((r) => ({ desde: r.desde, hasta: r.hasta, texto: r.texto, centro: r.centro ?? r.centroOtro ?? '', pendiente: r.estado === 'pendiente' }));
 }
 
-export async function diasBloqueados(casaId: number, hoy: string): Promise<string[]> {
-  const rs = await db.select({ desde: reservas.desde, hasta: reservas.hasta }).from(reservas)
+export async function estadoDias(casaId: number, hoy: string): Promise<Record<string, 'ocupado' | 'pendiente'>> {
+  const rs = await db.select({ desde: reservas.desde, hasta: reservas.hasta, estado: reservas.estado }).from(reservas)
     .where(and(eq(reservas.casaId, casaId), activa, gte(reservas.hasta, hoy)));
-  return [...new Set(rs.flatMap((r) => diasEntre(r.desde < hoy ? hoy : r.desde, r.hasta)))].sort();
+  const dias: Record<string, 'ocupado' | 'pendiente'> = {};
+  for (const r of rs) {
+    for (const d of diasEntre(r.desde < hoy ? hoy : r.desde, r.hasta)) dias[d] = r.estado === 'pendiente' ? 'pendiente' : 'ocupado';
+  }
+  return dias;
+}
+
+export async function diasBloqueados(casaId: number, hoy: string): Promise<string[]> {
+  return Object.keys(await estadoDias(casaId, hoy)).sort();
 }
 
 export async function centrosActivos(): Promise<{ id: number; nombre: string }[]> {

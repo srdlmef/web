@@ -11,7 +11,6 @@ export type DatosSolicitud = {
   tipoOtro?: string;
   nombre: string;
   email: string;
-  web?: string;
 };
 
 export type SolicitudValida = {
