@@ -15,7 +15,7 @@ export default async function SolicitudEnviada({ searchParams }: PageProps<'/sol
         <Pez /><span>Solicitada</span>{s && <small>{fmtRango(s.desde, s.hasta)}</small>}
       </div>
       <h1>Solicitud enviada</h1>
-      {s && <p>Has pedido <strong>{s.casa}</strong> del {fmtLargo(s.desde)} al {fmtLargo(s.hasta)}. Las fechas ya aparecen como pendientes.</p>}
+      {s && <p>Has pedido <strong>{s.casa}</strong> {s.desde === s.hasta ? `el ${fmtLargo(s.desde)}` : `del ${fmtLargo(s.desde)} al ${fmtLargo(s.hasta)}`}. Las fechas ya aparecen como pendientes.</p>}
       <p>Te llegará un correo de confirmación. Cuando la responsable la acepte o la deniegue, recibirás otro.</p>
       <div className="accion">
         {s ? <Link className="btn" href={`/casas/${s.slug}`}>Ver {s.casa}</Link> : <Link className="btn" href="/casas">Ver casas</Link>}

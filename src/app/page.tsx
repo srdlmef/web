@@ -16,6 +16,8 @@ function FilaEvento({ e }: { e: EventoPublico }) {
           <Chip casa={e.casa} /> {e.casa ? <Link href={`/casas/${e.casa.slug}`}>{e.lugar}</Link> : e.lugar}
           {e.detalle && ` · ${e.detalle}`}
         </span>
+        {e.descripcion && <span className="ev-meta">{e.descripcion}</span>}
+        {e.enlace && <span className="ev-meta"><a href={e.enlace} target="_blank" rel="noopener">Más información</a></span>}
       </span>
       {e.pendiente ? <span className="tag tag-pend">Pendiente</span> : e.delegacion && <span className="tag tag-dlg">Delegación</span>}
       <span className="sr-only">{fmtLargo(e.desde)}{e.desde !== e.hasta && ` a ${fmtLargo(e.hasta)}`}</span>
@@ -61,7 +63,7 @@ export default async function Calendario({ searchParams }: PageProps<'/'>) {
               <li key={c.slug} className="casa">
                 <Link className="casa-link" href={`/casas/${c.slug}`}>
                   <span className="casa-cab"><Chip casa={c} /><span className="casa-nom">{c.nombre}</span></span>
-                  <span className="casa-meta">{c.lugar}, {c.zona}{c.plazas ? ` · ${c.plazas} plazas` : ''}</span>
+                  <span className="casa-meta">{[c.lugar, c.zona].filter(Boolean).join(', ')}{c.plazas ? ` · ${c.plazas} plazas` : ''}</span>
                   <span className="casa-estado">
                     {c.proxima ? `Próxima ocupación: ${fmtRango(c.proxima.desde, c.proxima.hasta)}` : 'Sin ocupaciones próximas'}
                   </span>

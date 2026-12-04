@@ -48,7 +48,7 @@ Las fotos y PDF que se suben desde el panel van a Vercel Blob.
 
 ## 6. Variables de entorno en Vercel
 
-En **Settings → Environment Variables** crea cada una (marca Production y Preview):
+En **Settings → Environment Variables** crea cada una (solo en **Production**: los despliegues de Preview no deben usar la base de datos real ni mandar correos):
 
 | Variable | Valor |
 | --- | --- |
@@ -96,7 +96,7 @@ También una sola vez, desde el mismo ordenador:
 5. Los PDF «sin subir» se suben volviendo a ejecutar el comando con el token puesto.
 6. Tres recursos de listas de libros eran imágenes y no se importan: la responsable los sube como PDF desde **Panel → Recursos**.
 
-## 9. Comprobaciones finales (a mano, en el despliegue de Vercel)
+## 9. Comprobaciones finales (a mano, en el despliegue de producción de Vercel)
 
 - [ ] Mandar una solicitud real de casa con un correo propio.
 - [ ] Comprobar que llegan los dos correos (a la solicitante y a la delegación).

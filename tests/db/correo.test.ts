@@ -19,6 +19,17 @@ test('si el transporte falla, la reserva sigue y queda correoPendiente', async (
   expect((await leerReserva(id)).estado).toBe('pendiente');
 });
 
+test('el indicador queda en true si la función muere durante el envío', async () => {
+  const id = await crearReservaPendiente();
+  const original = db.update.bind(db);
+  const espia = vi.spyOn(db, 'update')
+    .mockImplementationOnce(original)
+    .mockImplementationOnce(() => { throw new Error('función muerta'); });
+  expect(await enviarCorreos(id, 'recibida')).toBe(false);
+  espia.mockRestore();
+  expect((await leerReserva(id)).correoPendiente).toBe(true);
+});
+
 test('reenviar con transporte bueno limpia correoPendiente', async () => {
   const id = await crearReservaPendiente({ correoPendiente: true });
   expect(await enviarCorreos(id, 'recibida')).toBe(true);

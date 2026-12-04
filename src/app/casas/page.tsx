@@ -11,7 +11,7 @@ function Tarjeta({ c }: { c: CasaPublica }) {
     <li className={`casa${c.solicitable ? '' : ' casa-ext'}`}>
       <Link className="casa-link" href={`/casas/${c.slug}`}>
         <span className="casa-cab"><Chip casa={c} /><span className="casa-nom">{c.nombre}</span></span>
-        <span className="casa-meta">{c.lugar}, {c.zona}{c.plazas ? ` · ${c.plazas} plazas` : ''}</span>
+        <span className="casa-meta">{[c.lugar, c.zona].filter(Boolean).join(', ')}{c.plazas ? ` · ${c.plazas} plazas` : ''}</span>
         <span className="casa-estado">{c.solicitable ? 'Se solicita en esta web' : 'Se reserva en su web'}</span>
       </Link>
     </li>
@@ -38,7 +38,7 @@ export default async function Casas({ searchParams }: PageProps<'/casas'>) {
         <label className="campo"><span>Zona</span>
           <select name="zona" defaultValue={zona}>
             <option value="">Todas</option>
-            {todasZonas.map((z) => <option key={z}>{z}</option>)}
+            {todasZonas.filter(Boolean).map((z) => <option key={z}>{z}</option>)}
           </select>
         </label>
         <label className="campo"><span>Plazas</span>

@@ -122,6 +122,15 @@ test('ninguna consulta pública devuelve datos de contacto', async () => {
   await actividad(c);
   for (const r of [await eventosProximos(HOY), await opcionesFiltroCalendario(HOY), await proximaOcupacionPorCasa(HOY)]) {
     expect(r.length).toBeGreaterThan(0);
-    expect(JSON.stringify(r)).not.toMatch(/contacto/i);
+    expect(JSON.stringify(r)).not.toMatch(/contactoNombre|contactoEmail|ana@example/);
   }
+});
+
+test('actividad: descripcion y enlace http(s) salen, otros esquemas no; sin «para» no hay detalle', async () => {
+  const c = await crearCasa();
+  await actividad(c, { descripcion: 'Trae saco', enlace: 'https://example.com/x', para: '' });
+  await actividad(c, { titulo: 'Otra', desde: '2027-05-01', hasta: '2027-05-02', enlace: 'javascript:alert(1)' });
+  const [a, b] = await eventosProximos(HOY);
+  expect(a).toMatchObject({ descripcion: 'Trae saco', enlace: 'https://example.com/x', detalle: '' });
+  expect(b.enlace).toBeNull();
 });

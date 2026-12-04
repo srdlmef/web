@@ -1,6 +1,7 @@
 import { beforeEach, afterAll, expect, test } from 'vitest';
 import { db, pool } from '@/db';
 import { reservas } from '@/db/esquema';
+import { guardarActividad } from '@/lib/reservas';
 import { buscarCasas, casaPorSlug, diasBloqueados, estadoDias, ocupacionCasa, zonas } from '@/lib/consultas';
 import { crearCasa, crearReservaPendiente, limpiarBD, reservaBase } from '../helpers/bd';
 
@@ -53,9 +54,20 @@ test('una casa oculta no sale en ningún sitio', async () => {
   expect(await casaPorSlug(e.slug)).toBeNull();
 });
 
-test('casaPorSlug devuelve una visible', async () => {
+test('casaPorSlug devuelve una visible, con su contacto público', async () => {
+  const c = await crearCasa({ contacto: 'info@casa.example' });
+  expect(await casaPorSlug(c.slug)).toMatchObject({ id: c.id, nombre: c.nombre, contacto: 'info@casa.example' });
+});
+
+test('ocupacionCasa oculta el título de una actividad no visible', async () => {
   const c = await crearCasa();
-  expect(await casaPorSlug(c.slug)).toMatchObject({ id: c.id, nombre: c.nombre });
+  const r = await guardarActividad({
+    titulo: 'Secreta', desde: '2027-06-01', hasta: '2027-06-02', lugar: 'X', casaId: c.id, organiza: 'delegacion', para: 'x', visible: false,
+  });
+  if (!r.ok) throw new Error(r.error);
+  const o = await ocupacionCasa(c.id, '2027-06-01', '2027-06-30');
+  expect(o).toHaveLength(1);
+  expect(o[0].texto).toBe('Ocupado');
 });
 
 test('ocupacionCasa devuelve texto y centro, sin contacto', async () => {

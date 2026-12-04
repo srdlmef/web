@@ -16,7 +16,7 @@ Todas son de **srdlmef** (`srdlmef@gmail.com`):
 
 ## Variables de entorno
 
-En Vercel (**Settings → Environment Variables**). Plantilla en `.env.example`.
+En Vercel (**Settings → Environment Variables**, solo en Production). Plantilla en `.env.example`.
 
 | Variable | Para qué |
 | --- | --- |
@@ -37,7 +37,7 @@ Requiere Node 22 (`engines` en `package.json`; Vercel lo toma de ahí).
 
 1. `docker compose up -d` (Postgres local con las bases `sr_dev` y `sr_test`)
 2. `pnpm i`
-3. Copia `.env.example` a `.env.local` y rellena lo que haga falta
+3. Copia `.env.example` a `.env.local` y rellena lo que haga falta (`pnpm db:migrate` también lee `DATABASE_URL` de ahí)
 4. `pnpm db:migrate`
 5. `pnpm dev`
 

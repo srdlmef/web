@@ -60,14 +60,21 @@ async function transportar(mensajes: Mensaje[]) {
     return;
   }
   const user = process.env.GMAIL_USER;
-  const t = nodemailer.createTransport({ service: 'gmail', auth: { user, pass: process.env.GMAIL_APP_PASSWORD } });
+  const t = nodemailer.createTransport({
+    service: 'gmail', auth: { user, pass: process.env.GMAIL_APP_PASSWORD },
+    connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 10_000,
+  });
   const from = `San Rafael MEF <${user}>`;
   for (const m of mensajes) await t.sendMail({ from, replyTo: from, ...m });
 }
 
+const faltan = () => ['GMAIL_USER', 'GMAIL_APP_PASSWORD', 'APP_URL'].filter((k) => !process.env[k]);
+
 export async function enviarCorreos(reservaId: number, evento: EventoCorreo): Promise<boolean> {
   let ok = false;
   try {
+    if (process.env.MAIL_TRANSPORT === 'smtp' && faltan().length) console.error('Correo mal configurado, faltan', faltan().join(', '));
+    await db.update(reservas).set({ correoPendiente: true }).where(eq(reservas.id, reservaId));
     const [r] = await db
       .select({ r: reservas, casa: casas.nombre, centro: centros.nombre })
       .from(reservas)
@@ -81,7 +88,8 @@ export async function enviarCorreos(reservaId: number, evento: EventoCorreo): Pr
       contactoEmail: r.r.contactoEmail ?? '', motivo: r.r.motivo,
     }, process.env.APP_URL ?? '', process.env.GMAIL_USER ?? ''));
     ok = true;
-  } catch {
+  } catch (e) {
+    console.error('Correo fallido', reservaId, evento, e);
     ok = false;
   }
   try {

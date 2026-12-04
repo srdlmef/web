@@ -5,8 +5,8 @@ import { esAdmin } from '@/lib/admin';
 import { carpetaDe, MAX_BYTES, TIPOS_SUBIDA } from '@/lib/subidas';
 
 export async function POST(request: Request) {
-  const body = (await request.json()) as HandleUploadBody;
   try {
+    const body = (await request.json()) as HandleUploadBody;
     const r = await handleUpload({
       body,
       request,

@@ -14,6 +14,8 @@ export type EventoPublico = {
   casa: CasaResumen | null;
   lugar: string;
   detalle: string;
+  descripcion: string;
+  enlace: string | null;
   pendiente: boolean;
   delegacion: boolean;
 };
@@ -40,7 +42,7 @@ export async function eventosProximos(hoy: string, filtro?: string): Promise<Eve
   const as = await db
     .select({
       id: actividades.id, titulo: actividades.titulo, desde: actividades.desde, hasta: actividades.hasta,
-      lugar: actividades.lugar, para: actividades.para, organiza: actividades.organiza, casa: resumen,
+      lugar: actividades.lugar, para: actividades.para, descripcion: actividades.descripcion, enlace: actividades.enlace, organiza: actividades.organiza, casa: resumen,
     })
     .from(actividades)
     .leftJoin(casas, eq(casas.id, actividades.casaId))
@@ -52,11 +54,12 @@ export async function eventosProximos(hoy: string, filtro?: string): Promise<Eve
   return [
     ...rs.map((r): EventoPublico => ({
       clave: `r${r.id}`, tipo: 'reserva', titulo: r.titulo, desde: r.desde, hasta: r.hasta, casa: r.casa,
-      lugar: r.casa.nombre, detalle: r.centro ?? r.centroOtro ?? '', pendiente: r.estado === 'pendiente', delegacion: false,
+      lugar: r.casa.nombre, detalle: r.centro ?? r.centroOtro ?? '', descripcion: '', enlace: null, pendiente: r.estado === 'pendiente', delegacion: false,
     })),
     ...as.map((a): EventoPublico => ({
       clave: `a${a.id}`, tipo: 'actividad', titulo: a.titulo, desde: a.desde, hasta: a.hasta, casa: a.casa,
-      lugar: a.lugar, detalle: `Para ${a.para}`, pendiente: false, delegacion: a.organiza === 'delegacion',
+      lugar: a.lugar, detalle: a.para ? `Para ${a.para}` : '', descripcion: a.descripcion,
+      enlace: a.enlace && /^https?:\/\//i.test(a.enlace) ? a.enlace : null, pendiente: false, delegacion: a.organiza === 'delegacion',
     })),
   ].sort((x, y) => x.desde.localeCompare(y.desde) || x.hasta.localeCompare(y.hasta));
 }
@@ -85,10 +88,10 @@ export async function proximaOcupacionPorCasa(hoy: string) {
 
 export type CasaPublica = {
   id: number; slug: string; nombre: string; codigo: string; color: string; solicitable: boolean;
-  zona: string; lugar: string; plazas: number | null; descripcion: string; fotos: string[]; urlExterna: string | null;
+  zona: string; lugar: string; plazas: number | null; contacto: string | null; descripcion: string; fotos: string[]; urlExterna: string | null;
 };
 
-const publica = { id: casas.id, ...resumen, zona: casas.zona, lugar: casas.lugar, plazas: casas.plazas, descripcion: casas.descripcion, fotos: casas.fotos, urlExterna: casas.urlExterna };
+const publica = { id: casas.id, ...resumen, zona: casas.zona, lugar: casas.lugar, plazas: casas.plazas, contacto: casas.contacto, descripcion: casas.descripcion, fotos: casas.fotos, urlExterna: casas.urlExterna };
 const ordenCasas = [asc(casas.orden), asc(casas.nombre)];
 
 export async function buscarCasas(f: { zona?: string; plazas?: number; desde?: string; hasta?: string }) {
@@ -120,12 +123,13 @@ export async function casaPorSlug(slug: string): Promise<CasaPublica | null> {
 
 export async function ocupacionCasa(casaId: number, desde: string, hasta: string) {
   const rs = await db
-    .select({ desde: reservas.desde, hasta: reservas.hasta, texto: reservas.tipoActividad, centro: centros.nombre, centroOtro: reservas.centroOtro, estado: reservas.estado })
+    .select({ desde: reservas.desde, hasta: reservas.hasta, texto: reservas.tipoActividad, centro: centros.nombre, centroOtro: reservas.centroOtro, estado: reservas.estado, deActividad: reservas.actividadId, actividadVisible: actividades.visible })
     .from(reservas)
     .leftJoin(centros, eq(centros.id, reservas.centroId))
+    .leftJoin(actividades, eq(actividades.id, reservas.actividadId))
     .where(and(eq(reservas.casaId, casaId), activa, lte(reservas.desde, hasta), gte(reservas.hasta, desde)))
     .orderBy(asc(reservas.desde));
-  return rs.map((r) => ({ desde: r.desde, hasta: r.hasta, texto: r.texto, centro: r.centro ?? r.centroOtro ?? '', pendiente: r.estado === 'pendiente' }));
+  return rs.map((r) => ({ desde: r.desde, hasta: r.hasta, texto: r.deActividad && !r.actividadVisible ? 'Ocupado' : r.texto, centro: r.centro ?? r.centroOtro ?? '', pendiente: r.estado === 'pendiente' }));
 }
 
 export async function estadoDias(casaId: number, hoy: string): Promise<Record<string, 'ocupado' | 'pendiente'>> {

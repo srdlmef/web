@@ -41,10 +41,11 @@ export default async function Casa({ params, searchParams }: PageProps<'/casas/[
         <Chip casa={c} />
         <div>
           <h1>{c.nombre}</h1>
-          <p className="sub">{c.lugar}, {c.zona}{c.plazas ? ` · ${c.plazas} plazas` : ''}</p>
+          <p className="sub">{[c.lugar, c.zona].filter(Boolean).join(', ')}{c.plazas ? ` · ${c.plazas} plazas` : ''}</p>
         </div>
       </div>
       {c.descripcion && <p className="casa-texto">{c.descripcion}</p>}
+      {c.contacto && <p className="casa-texto">Contacto: {c.contacto}</p>}
       {c.fotos.length > 0 && (
         <div className="fotos">
           {c.fotos.map((f) => (
@@ -68,7 +69,7 @@ export default async function Casa({ params, searchParams }: PageProps<'/casas/[
             {ocupaciones.length ? (
               <ul className="occ">
                 {ocupaciones.map((o) => (
-                  <li key={`${o.desde}${o.hasta}${o.texto}`}>
+                  <li key={`${o.desde}${o.hasta}${o.texto}${o.centro}`}>
                     <span className="occ-f">{fmtRango(o.desde, o.hasta)}</span>
                     <span className="occ-t">{o.texto}<small>{o.centro}</small></span>
                     {o.pendiente ? <span className="tag tag-pend">Pendiente</span> : <span className="tag tag-ocup">Ocupado</span>}
