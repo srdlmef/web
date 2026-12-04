@@ -8,7 +8,7 @@ export type ChoqueInfo = { texto: string; desde: string; hasta: string; estado: 
 export type Resultado<T = object> = ({ ok: true } & T) | { ok: false; error: 'choque' | 'estado' | 'no-existe'; choque?: ChoqueInfo };
 type Fallo = Extract<Resultado, { ok: false }>;
 
-const esChoque = (e: unknown) => {
+export const esChoque = (e: unknown) => {
   const err = e as { code?: string; cause?: { code?: string } };
   return ['23P01', '40P01'].includes(err?.cause?.code ?? err?.code ?? '');
 };
