@@ -73,7 +73,8 @@ export const denegar = (id: number, motivo: string) => resolver(id, 'pendiente',
 export const cancelar = (id: number, motivo: string) => resolver(id, 'aprobada', 'cancelada', motivo, eq(reservas.origen, 'web'));
 
 export async function reenviar(id: number): Promise<boolean> {
-  const [r] = await db.select({ estado: reservas.estado }).from(reservas).where(eq(reservas.id, id));
+  const [r] = await db.select({ estado: reservas.estado }).from(reservas)
+    .where(and(eq(reservas.id, id), eq(reservas.origen, 'web'), eq(reservas.correoPendiente, true)));
   return r ? enviarCorreos(id, eventoDeEstado(r.estado)) : false;
 }
 

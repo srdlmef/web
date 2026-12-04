@@ -1,7 +1,7 @@
-import { and, asc, eq, gte, inArray, isNull, lte, notExists, or, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNull, lte, ne, notExists, or, type SQL } from 'drizzle-orm';
 import { db } from '@/db';
-import { diasEntre } from '@/lib/fechas';
-import { actividades, casas, categoriasRecurso, centros, recursos, reservas } from '@/db/esquema';
+import { diasEntre, hoyMadrid } from '@/lib/fechas';
+import { actividades, casas, categoriasRecurso, centros, recursos, reservas, type EstadoReserva } from '@/db/esquema';
 
 export type CasaResumen = { slug: string; nombre: string; codigo: string; color: string; solicitable: boolean };
 
@@ -181,4 +181,46 @@ export async function recursosPublicos(f: { q?: string; categoria?: number }) {
     g.recursos.push(r);
   }
   return grupos;
+}
+
+export type SolicitudPanel = {
+  id: number; casa: { nombre: string; codigo: string; color: string }; desde: string; hasta: string;
+  tipoActividad: string; centro: string; contactoNombre: string; contactoEmail: string;
+  estado: EstadoReserva; motivo: string | null;
+  correoPendiente: boolean; enviada: string; sinRespuesta: boolean;
+};
+
+async function filasPanel(where: SQL, orden: SQL): Promise<SolicitudPanel[]> {
+  const hoy = hoyMadrid();
+  const rs = await db
+    .select({
+      id: reservas.id, casa: { nombre: casas.nombre, codigo: casas.codigo, color: casas.color }, desde: reservas.desde, hasta: reservas.hasta,
+      tipoActividad: reservas.tipoActividad, centro: centros.nombre, centroOtro: reservas.centroOtro,
+      contactoNombre: reservas.contactoNombre, contactoEmail: reservas.contactoEmail, estado: reservas.estado,
+      motivo: reservas.motivo, correoPendiente: reservas.correoPendiente, creada: reservas.creada,
+    })
+    .from(reservas)
+    .innerJoin(casas, eq(casas.id, reservas.casaId))
+    .leftJoin(centros, eq(centros.id, reservas.centroId))
+    .where(and(eq(reservas.origen, 'web'), where))
+    .orderBy(orden, asc(reservas.id));
+  return rs.map(({ centro, centroOtro, creada, ...r }) => ({
+    ...r, centro: centro ?? centroOtro ?? '', contactoNombre: r.contactoNombre ?? '', contactoEmail: r.contactoEmail ?? '',
+    enviada: hoyMadrid(creada), sinRespuesta: r.estado === 'pendiente' && r.hasta < hoy,
+  }));
+}
+
+export async function solicitudesPanel(q?: string) {
+  const [pendientes, todas] = await Promise.all([
+    filasPanel(eq(reservas.estado, 'pendiente'), asc(reservas.creada)),
+    filasPanel(ne(reservas.estado, 'pendiente'), desc(reservas.creada)),
+  ]);
+  const b = plano(q?.trim() ?? '');
+  const historial = b ? todas.filter((s) => plano(`${s.casa.nombre} ${s.centro} ${s.contactoNombre} ${s.contactoEmail}`).includes(b)) : todas;
+  return { pendientes, historial };
+}
+
+export async function solicitudPanel(id: number): Promise<SolicitudPanel | null> {
+  const [s] = await filasPanel(eq(reservas.id, id), asc(reservas.id));
+  return s ?? null;
 }
