@@ -29,12 +29,20 @@ const fd = (p: Record<string, string>) => {
 };
 const redirigeAEntrar = expect.objectContaining({ message: 'NEXT_REDIRECT', digest: expect.stringContaining('/panel/entrar') });
 
-test('sin sesión: aceptar redirige a /panel/entrar y no toca la reserva', async () => {
-  const id = await crearReservaPendiente();
+test('sin sesión: todas las acciones redirigen a /panel/entrar y nada cambia', async () => {
+  const id = await crearReservaPendiente({ correoPendiente: true });
+  const casa = await crearCasa();
+  const [ap] = await db.insert(reservas).values({ ...reservaBase(casa, '2027-03-01', '2027-03-02', 'aprobada'), origen: 'web' }).returning();
   sesion.actual = null;
   await expect(aceptarAccion(fd({ id: String(id) }))).rejects.toEqual(redirigeAEntrar);
+  await expect(denegarAccion(fd({ id: String(id), motivo: 'x' }))).rejects.toEqual(redirigeAEntrar);
+  await expect(reenviarAccion(fd({ id: String(id) }))).rejects.toEqual(redirigeAEntrar);
+  await expect(cancelarAccion(fd({ id: String(ap.id), motivo: 'x' }))).rejects.toEqual(redirigeAEntrar);
   expect((await leerReserva(id)).estado).toBe('pendiente');
+  expect((await leerReserva(id)).correoPendiente).toBe(true);
+  expect((await leerReserva(ap.id)).estado).toBe('aprobada');
   expect(buzonFalso).toHaveLength(0);
+  expect(revalidar).not.toHaveBeenCalled();
 });
 
 test('con sesión de otra cuenta: todas las acciones redirigen y nada cambia', async () => {
@@ -138,7 +146,7 @@ test('solicitudesPanel: pendientes por antigüedad, historial filtrable y sin re
 });
 
 test('/panel/solicitudes/[id]: id acotado, solo solicitudes de la web y solo con sesión de admin', async () => {
-  const { default: Solicitud } = await import('@/app/panel/(privado)/solicitudes/[id]/page');
+  const { default: Solicitud } = await import('@/app/panel/solicitudes/[id]/page');
   const abrir = (id: string) => Solicitud({ params: Promise.resolve({ id }), searchParams: Promise.resolve({}) });
   const noExiste = expect.objectContaining({ digest: expect.stringContaining('404') });
   const id = await crearReservaPendiente();
@@ -146,5 +154,9 @@ test('/panel/solicitudes/[id]: id acotado, solo solicitudes de la web y solo con
   expect(await abrir(String(id))).toBeTruthy();
   for (const v of ['abc', '0', '-1', '1e3', '9999999999', '9999', String(panel.id)]) await expect(abrir(v)).rejects.toEqual(noExiste);
   sesion.actual = null;
-  await expect(abrir(String(id))).rejects.toEqual(redirigeAEntrar);
+  await expect(abrir(String(id))).rejects.toEqual(expect.objectContaining({ digest: expect.stringContaining(`/panel/entrar?desde=%2Fpanel%2Fsolicitudes%2F${id};`) }));
+  await expect(abrir('abc')).rejects.toEqual(expect.objectContaining({ digest: expect.stringContaining('/panel/entrar?desde=%2Fpanel;') }));
+  const { default: Marco } = await import('@/app/panel/solicitudes/[id]/layout');
+  await expect(Marco({ params: Promise.resolve({ id: String(id) }), children: null })).rejects
+    .toEqual(expect.objectContaining({ digest: expect.stringContaining(`/panel/entrar?desde=%2Fpanel%2Fsolicitudes%2F${id};`) }));
 });

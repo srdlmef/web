@@ -1,14 +1,14 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { TarjetaSolicitud } from '@/components/TarjetaSolicitud';
-import { leerId, requireAdmin } from '@/lib/admin';
+import { desdeSolicitud, leerId, requireAdmin } from '@/lib/admin';
 import { solicitudPanel } from '@/lib/consultas';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Solicitud({ params }: PageProps<'/panel/solicitudes/[id]'>) {
-  await requireAdmin();
   const id = leerId((await params).id);
+  await requireAdmin(desdeSolicitud(id));
   const s = id === null ? null : await solicitudPanel(id);
   if (!s) notFound();
   return (

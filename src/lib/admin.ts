@@ -7,10 +7,15 @@ export function esAdmin(email: string | null | undefined, lista = process.env.AD
   return lista.split(',').some((x) => x.trim().toLowerCase() === e);
 }
 
-export async function requireAdmin(): Promise<string> {
+export const destinoPanel = (v: unknown) =>
+  typeof v === 'string' && /^\/panel(\/[a-z0-9-]+)*$/.test(v) && !/^\/panel\/entrar(\/|$)/.test(v) ? v : '/panel';
+
+export async function requireAdmin(desde = '/panel'): Promise<string> {
   const email = (await auth())?.user?.email;
-  if (!esAdmin(email)) redirect('/panel/entrar');
+  if (!esAdmin(email)) redirect(`/panel/entrar?desde=${encodeURIComponent(desde)}`);
   return email!;
 }
 
 export const leerId = (v: unknown) => (typeof v === 'string' && /^[1-9]\d{0,8}$/.test(v) ? Number(v) : null);
+
+export const desdeSolicitud = (id: number | null) => (id ? `/panel/solicitudes/${id}` : '/panel');
