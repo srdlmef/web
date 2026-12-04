@@ -27,6 +27,8 @@ export type SolicitudValida = {
 
 export const MENSAJES = {
   fechas: 'Elige las fechas.',
+  centro: 'Elige tu centro, o «Otro».',
+  tipo: 'Elige el tipo de actividad.',
   pasado: 'No se pueden pedir días pasados.',
   ocupado: 'Esas fechas cruzan días ocupados o pendientes.',
   choque: 'Alguien acaba de pedir esas fechas; elige otras.',
@@ -49,9 +51,9 @@ const esquema = z
     casaSlug: texto.min(1),
     desde: fecha,
     hasta: fecha,
-    centro: texto.regex(/^(\d+|otro)$/),
+    centro: texto.regex(/^(\d+|otro)$/, MENSAJES.centro),
     centroOtro: texto.optional(),
-    tipo: texto.refine((t) => t === 'otro' || (TIPOS as readonly string[]).includes(t)),
+    tipo: texto.refine((t) => t === 'otro' || (TIPOS as readonly string[]).includes(t), MENSAJES.tipo),
     tipoOtro: texto.optional(),
     nombre: texto.min(1, MENSAJES.nombre),
     email: texto.pipe(z.email(MENSAJES.email)),
@@ -97,4 +99,13 @@ export function validarSolicitud(
       contactoEmail: v.email,
     },
   };
+}
+
+const CAMPOS = ['casaSlug', 'desde', 'hasta', 'centro', 'centroOtro', 'tipo', 'tipoOtro', 'nombre', 'email'] as const;
+
+export function datosDeFormulario(fd: FormData): DatosSolicitud {
+  return Object.fromEntries(CAMPOS.map((k) => {
+    const v = fd.get(k);
+    return [k, typeof v === 'string' ? v : ''];
+  })) as DatosSolicitud;
 }

@@ -133,3 +133,14 @@ export async function diasBloqueados(casaId: number, hoy: string): Promise<strin
     .where(and(eq(reservas.casaId, casaId), activa, gte(reservas.hasta, hoy)));
   return [...new Set(rs.flatMap((r) => diasEntre(r.desde < hoy ? hoy : r.desde, r.hasta)))].sort();
 }
+
+export async function centrosActivos(): Promise<{ id: number; nombre: string }[]> {
+  return db.select({ id: centros.id, nombre: centros.nombre }).from(centros).where(eq(centros.activo, true)).orderBy(asc(centros.nombre));
+}
+
+export async function solicitudEnviada(id: number) {
+  const [r] = await db.select({ casa: casas.nombre, slug: casas.slug, desde: reservas.desde, hasta: reservas.hasta })
+    .from(reservas).innerJoin(casas, eq(casas.id, reservas.casaId))
+    .where(and(eq(reservas.id, id), eq(reservas.origen, 'web')));
+  return r ?? null;
+}
