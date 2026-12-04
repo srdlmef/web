@@ -224,3 +224,29 @@ export async function solicitudPanel(id: number): Promise<SolicitudPanel | null>
   const [s] = await filasPanel(eq(reservas.id, id), asc(reservas.id));
   return s ?? null;
 }
+
+export async function casasSolicitables(): Promise<{ id: number; nombre: string }[]> {
+  return db.select({ id: casas.id, nombre: casas.nombre }).from(casas).where(eq(casas.solicitable, true)).orderBy(asc(casas.orden), asc(casas.nombre));
+}
+
+export type OcupacionPanel = {
+  id: number; desde: string; hasta: string; tipoActividad: string; centro: string; centroId: number | null; centroOtro: string | null;
+  estado: EstadoReserva; origen: 'web' | 'panel' | 'actividad'; editable: boolean;
+};
+
+export async function ocupacionPanel(casaId: number): Promise<OcupacionPanel[]> {
+  const rs = await db
+    .select({
+      id: reservas.id, desde: reservas.desde, hasta: reservas.hasta, tipoActividad: reservas.tipoActividad, centro: centros.nombre,
+      centroId: reservas.centroId, centroOtro: reservas.centroOtro, estado: reservas.estado, origen: reservas.origen,
+    })
+    .from(reservas)
+    .leftJoin(centros, eq(centros.id, reservas.centroId))
+    .where(and(eq(reservas.casaId, casaId), activa, gte(reservas.hasta, hoyMadrid())))
+    .orderBy(asc(reservas.desde), asc(reservas.id));
+  return rs.map(({ centro, ...r }) => ({ ...r, centro: centro ?? r.centroOtro ?? '', editable: r.origen === 'panel' }));
+}
+
+export async function actividadesPanel() {
+  return db.select().from(actividades).orderBy(desc(actividades.desde), asc(actividades.id));
+}

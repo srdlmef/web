@@ -283,3 +283,10 @@ a.ptab { display: inline-flex; align-items: center; text-decoration: none; }
 .sol-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .sol-env { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
 .sol .error { margin-bottom: 10px; }
+.form-panel { margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--line); }
+.campo small { font-size: 14px; }
+.campo .nota { color: var(--muted); margin: 0; }
+.ok-msg { color: var(--accent); font-weight: 600; margin: 0 0 10px; }
+.btn-corto { min-height: 44px; padding: 0 16px; }
+.sol-acc .en-linea { display: contents; }
+.sol-acc .en-linea .error { flex-basis: 100%; }
