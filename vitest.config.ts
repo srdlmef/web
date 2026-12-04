@@ -5,6 +5,7 @@ export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   test: {
     fileParallelism: false,
+    globalSetup: ['./tests/setup-bd.ts'],
     env: {
       MAIL_TRANSPORT: 'fake',
       APP_URL: 'https://x.vercel.app',
