@@ -19,3 +19,16 @@ export function leerFechas(fd: FormData, errores: Record<string, string>) {
 
 export const mensajeChoque = (c?: ChoqueInfo) =>
   c ? `Choca con ${c.texto}, ${fmtRango(c.desde, c.hasta)} (${c.estado}).` : 'Esas fechas chocan con otra ocupación.';
+
+export function esUnica(e: unknown): boolean {
+  const c = (e as { code?: string; cause?: { code?: string } } | null);
+  return c?.code === '23505' || c?.cause?.code === '23505';
+}
+
+export function enlaceValido(s: string) {
+  try {
+    return ['http:', 'https:'].includes(new URL(s).protocol);
+  } catch {
+    return false;
+  }
+}

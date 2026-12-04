@@ -11,10 +11,11 @@ export const dynamic = 'force-dynamic';
 export default async function Actividades({ searchParams }: PageProps<'/panel/actividades'>) {
   await requireAdmin('/panel/actividades');
   const p = await searchParams;
-  const [lista, casas] = await Promise.all([actividadesPanel(), casasParaActividad()]);
+  const lista = await actividadesPanel();
   const editarId = leerId(typeof p.editar === 'string' ? p.editar : '');
-  const casaDe = (id: number | null) => casas.find((c) => c.id === id);
   const editar = lista.find((a) => a.id === editarId);
+  const casas = await casasParaActividad(editar?.casaId);
+  const casaDe = (id: number | null) => casas.find((c) => c.id === id);
 
   return (
     <>

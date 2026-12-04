@@ -1,0 +1,50 @@
+'use client';
+
+import Link from 'next/link';
+import { useActionState } from 'react';
+import type { Casa } from '@/db/esquema';
+import type { EstadoForm } from '@/lib/formularios';
+import { guardarCasaAccion } from './acciones';
+
+export function FormularioCasa({ editar }: { editar?: Casa }) {
+  const [estado, accion, enviando] = useActionState<EstadoForm, FormData>(guardarCasaAccion, {});
+  const e = estado.errores ?? {};
+  const v = estado.valores;
+  const campo = (k: string, etiqueta: string, p: { type?: string; max?: number; area?: boolean; def?: string | number | null; nota?: string } = {}) => (
+    <label className="campo">
+      <span>{etiqueta}</span>
+      {p.area
+        ? <textarea name={k} rows={4} maxLength={p.max} defaultValue={v?.[k] ?? p.def ?? ''} aria-invalid={!!e[k]} />
+        : <input type={p.type ?? 'text'} name={k} maxLength={p.max} defaultValue={v?.[k] ?? p.def ?? ''} aria-invalid={!!e[k]} inputMode={p.type === 'number' ? 'numeric' : undefined} />}
+      {p.nota && <small className="nota">{p.nota}</small>}
+      {e[k] && <small className="error">{e[k]}</small>}
+    </label>
+  );
+
+  return (
+    <form action={accion} className="form-panel" noValidate>
+      <h2 className="grupo">{editar ? `Editar ${editar.nombre}` : 'Nueva casa'}</h2>
+      {editar && <input type="hidden" name="id" value={editar.id} />}
+      {campo('nombre', 'Nombre', { max: 100, def: editar?.nombre })}
+      {campo('codigo', 'Código (2 letras)', { max: 2, def: editar?.codigo })}
+      {campo('color', 'Color', { type: 'color', def: editar?.color ?? '#2446b3' })}
+      {campo('zona', 'Zona', { max: 100, def: editar?.zona })}
+      {campo('lugar', 'Lugar', { max: 150, def: editar?.lugar })}
+      {campo('plazas', 'Plazas (opcional)', { type: 'number', def: editar?.plazas })}
+      {campo('orden', 'Orden en la lista', { type: 'number', def: editar?.orden ?? 0 })}
+      {campo('descripcion', 'Descripción', { area: true, max: 3000, def: editar?.descripcion })}
+      {campo('contacto', 'Contacto (opcional)', { max: 300, def: editar?.contacto })}
+      <label className="campo campo-check">
+        <span><input type="checkbox" name="solicitable" defaultChecked={v ? v.solicitable === 'on' : editar?.solicitable ?? false} /> Se solicita por esta web</span>
+        <small className="nota">Si no, la ficha enlaza a su propia web de reservas.</small>
+      </label>
+      {campo('urlExterna', 'Web de reservas (si no se solicita aquí)', { type: 'url', max: 500, def: editar?.urlExterna })}
+      {e.form && <p className="error" role="alert">{e.form}</p>}
+      {estado.ok && <p className="ok-msg" role="status">Guardado.</p>}
+      <div className="sol-acc">
+        {editar && <Link className="btn" href="/panel/casas">Cancelar</Link>}
+        <button className="btn btn-pri" disabled={enviando}>{editar ? 'Guardar cambios' : 'Crear casa'}</button>
+      </div>
+    </form>
+  );
+}

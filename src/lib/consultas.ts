@@ -251,7 +251,7 @@ export async function actividadesPanel() {
   return db.select().from(actividades).orderBy(desc(actividades.desde), asc(actividades.id));
 }
 
-export async function casasParaActividad(): Promise<{ id: number; nombre: string; solicitable: boolean }[]> {
+export async function casasParaActividad(incluirId?: number | null): Promise<{ id: number; nombre: string; solicitable: boolean }[]> {
   return db.select({ id: casas.id, nombre: casas.nombre, solicitable: casas.solicitable }).from(casas)
-    .where(eq(casas.visible, true)).orderBy(asc(casas.orden), asc(casas.nombre));
+    .where(incluirId ? or(eq(casas.visible, true), eq(casas.id, incluirId)) : eq(casas.visible, true)).orderBy(asc(casas.orden), asc(casas.nombre));
 }

@@ -290,3 +290,7 @@ a.ptab { display: inline-flex; align-items: center; text-decoration: none; }
 .btn-corto { min-height: 44px; padding: 0 16px; }
 .sol-acc .en-linea { display: contents; }
 .sol-acc .en-linea .error { flex-basis: 100%; }
+.foto-fila { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.foto-fila img { object-fit: cover; border-radius: var(--r-ctl); }
+.campo-check input { width: auto; min-height: 0; margin-right: 8px; }
+.campo input[type="color"] { padding: 4px; height: 48px; }

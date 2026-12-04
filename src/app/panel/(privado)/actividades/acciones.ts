@@ -3,23 +3,15 @@
 import { revalidatePath } from 'next/cache';
 import { and, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { casas } from '@/db/esquema';
+import { actividades, casas } from '@/db/esquema';
 import { leerId, requireAdmin } from '@/lib/admin';
-import { leerFechas, mensajeChoque, texto, valoresDe, type EstadoForm } from '@/lib/formularios';
+import { enlaceValido, leerFechas, mensajeChoque, texto, valoresDe, type EstadoForm } from '@/lib/formularios';
 import { borrarActividad, guardarActividad, ocultarActividad } from '@/lib/reservas';
 
 function revalidar() {
   revalidatePath('/panel/actividades');
   revalidatePath('/panel/ocupacion');
   revalidatePath('/');
-}
-
-function enlaceValido(s: string) {
-  try {
-    return ['http:', 'https:'].includes(new URL(s).protocol);
-  } catch {
-    return false;
-  }
 }
 
 export async function guardarActividadAccion(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
@@ -46,7 +38,9 @@ export async function guardarActividadAccion(_: EstadoForm, fd: FormData): Promi
   let casaId: number | null = null;
   if (casaTexto) {
     casaId = leerId(casaTexto);
-    const [c] = casaId === null ? [] : await db.select({ id: casas.id }).from(casas).where(and(eq(casas.id, casaId), eq(casas.visible, true)));
+    const [actual] = id && casaId !== null ? await db.select({ casaId: actividades.casaId }).from(actividades).where(eq(actividades.id, id)) : [];
+    const visible = actual?.casaId === casaId ? undefined : eq(casas.visible, true);
+    const [c] = casaId === null ? [] : await db.select({ id: casas.id }).from(casas).where(and(eq(casas.id, casaId), visible));
     if (!c) errores.casaId = 'Elige una casa de la lista.';
   }
 
