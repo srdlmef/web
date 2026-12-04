@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>San Rafael MEF · Propuesta C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+/* C · Panel de salidas: las próximas actividades en un panel de estación; pendiente es la lámpara ámbar. El resto, claro y quieto. */
+:root {
+  color-scheme: light;
+  --font-body: "Barlow", system-ui, sans-serif;
+  --font-head: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --bg: #eceef0; --surface: #ffffff; --surface-2: #e1e4e8;
+  --ink: #121417; --muted: #525962; --line: #d5d9de; --line-strong: #b4bac2;
+  --top-bg: #121417; --top-ink: #f2f3f4;
+  --accent: #121417; --accent-ink: #ffffff; --link: #121417; --danger: #b3261e;
+  --amber: #f2a900;
+  --pend-bg: #ffe8a3; --pend-ink: #5f4100;
+  --ocup-bg: #121417; --ocup-ink: #f2f3f4;
+  --dlg-bg: #dfe6dd; --dlg-ink: #24452b;
+  --sel-range: #ffe8a3; --ok-bg: #dfe6dd; --ok-ink: #24452b;
+  --focus: #d48f00; --sel: #f2a900; --sel-ink: #121417;
+  --r-ctl: 8px; --r-chip: 8px; --r-card: 10px; --r-day: 6px;
+}
+.marca { font-size: 22px; letter-spacing: 0; }
+.marca .pez { color: var(--amber); }
+.nav-top a { color: #c9ccd1; font-family: var(--font-head); font-size: 18px; font-weight: 600; }
+.nav-top a[aria-current="page"] { color: #fff; box-shadow: inset 0 -2px 0 var(--amber); border-radius: 0; }
+.cab h1 { font-size: 28px; font-weight: 700; letter-spacing: 0; }
+@media (min-width: 900px) { .cab h1 { font-size: 32px; } }
+.aviso { background: #e1e4e8; }
+
+/* el tablero */
+.tablero { background: #121417; color: #f2f3f4; border-radius: var(--r-card); padding: 4px 14px 10px; }
+.tablero .mes-tit { color: var(--amber); font-family: var(--font-head); font-size: 18px; font-weight: 600; margin: 14px 0 2px; text-transform: none; }
+.tablero .mes-tit::first-letter { text-transform: uppercase; }
+.tablero .ev { border-bottom-color: #2a2e34; grid-template-columns: 78px 1fr auto; }
+.tablero .ev:last-child { border-bottom: 0; }
+.tablero .ev-fecha b { display: inline-block; font: 600 22px/1 var(--font-head); background: #262a30; box-shadow: inset 0 -13px 0 #1c1f24; padding: 6px 7px 5px; border-radius: 3px; white-space: nowrap; }
+.tablero .ev-fecha i { display: block; color: #a9afb7; margin-top: 4px; font-family: var(--font-head); font-size: 16px; }
+.tablero .ev-tit { font: 600 21px/1.15 var(--font-head); text-transform: uppercase; letter-spacing: .02em; }
+.tablero .ev-meta { color: #a9afb7; }
+.tablero .ev-meta a { color: #f2f3f4; }
+.tablero .linea-sr { background: #f2f3f4; color: #121417; }
+.tablero .tag-pend { background: transparent; color: var(--amber); padding-left: 16px; position: relative; font-family: var(--font-head); font-size: 16px; }
+.tablero .tag-pend::before { content: ""; position: absolute; left: 0; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 3px rgb(242 169 0 / .2); }
+.tablero .tag-dlg { background: #2a3a2d; color: #cfe3cf; font-family: var(--font-head); font-size: 15px; }
+.tablero .vacio { color: #a9afb7; padding: 16px 0; }
+.ev.flap .ev-fecha b, .ev.flap .ev-tit { animation: flap .32s cubic-bezier(.2, .8, .2, 1) both; animation-delay: inherit; transform-origin: 50% 0; }
+@keyframes flap { from { transform: perspective(300px) rotateX(-80deg); opacity: .3; } to { transform: none; opacity: 1; } }
+
+.chip { font-family: var(--font-head); font-size: 17px; font-weight: 600; }
+.chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.casa-nom, .sol-cab strong { font-size: 22px; font-weight: 700; }
+.d.sel-ext { background: var(--ink); color: #fff; }
+.d.en-sel { background: var(--pend-bg); }
+.tabbar a[aria-current="page"] { color: var(--ink); box-shadow: inset 0 2px 0 var(--amber); }
+.btn-pri { font-family: var(--font-head); font-size: 18px; letter-spacing: .01em; }
+@media (min-width: 900px) {
+  .tablero { padding: 8px 24px 14px; }
+  .tablero .ev { grid-template-columns: 120px 1fr auto; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>window.VARIANT = { id: 'c' };</script>
+<script src="shared/data.js"></script>
+<script src="shared/app.js"></script>
+</body>
+</html>

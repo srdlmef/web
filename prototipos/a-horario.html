@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>San Rafael MEF · Propuesta A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+/* A · Horario: el calendario como un horario de bolsillo de Cercanías; cada casa es una línea con su color y su código. */
+:root {
+  color-scheme: light;
+  --font-body: "Archivo", system-ui, sans-serif;
+  --font-head: "Archivo", system-ui, sans-serif;
+  --bg: #ffffff; --surface: #ffffff; --surface-2: #f1f3f5;
+  --ink: #15191f; --muted: #555d68; --line: #e3e6ea; --line-strong: #c4cad2;
+  --top-bg: #c4161c; --top-ink: #ffffff;
+  --accent: #c4161c; --accent-ink: #ffffff; --link: #a8121a; --danger: #a8121a;
+  --pend-bg: #fff0cc; --pend-ink: #6e4600;
+  --ocup-bg: #15191f; --ocup-ink: #ffffff;
+  --dlg-bg: #15191f; --dlg-ink: #ffffff;
+  --sel-range: #fbdcdd; --ok-bg: #e2f2ea; --ok-ink: #0b6e4f;
+  --tab-active: #c4161c; --sel: #15191f;
+  --r-ctl: 6px; --r-chip: 6px; --r-card: 8px; --r-day: 4px;
+}
+h1, h2, .marca, legend, .casa-nom { font-stretch: 82%; }
+.cab h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+@media (min-width: 900px) { .cab h1 { font-size: 32px; } }
+.marca { font-weight: 800; font-size: 20px; }
+.nav-top a { color: #fff; }
+.nav-top a[aria-current="page"] { background: rgb(255 255 255 / .16); }
+.aviso { background: #fbeaea; color: #6b1013; }
+
+/* filas de horario */
+.mes-tit { background: var(--ink); color: #fff; text-transform: none; font-size: 15px; font-weight: 700; padding: 6px 12px; margin: 22px 0 0; border-radius: 4px 4px 0 0; }
+.mes-tit::first-letter { text-transform: uppercase; }
+.ev { grid-template-columns: 78px 1fr auto; padding: 12px 12px 12px 0; }
+.ev-fecha { padding-left: 12px; }
+.ev-fecha b { font-stretch: 68%; font-size: 23px; font-weight: 800; }
+.ev-fecha i { font-stretch: 80%; font-weight: 600; }
+.ev-tit { font-stretch: 90%; }
+.ev.is-pend .ev-tit { color: var(--pend-ink); }
+.linea { border-radius: 4px; font-stretch: 75%; font-size: 13px; }
+
+/* tira: el mes como una línea con una estación por día */
+.tira { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; height: 16px; align-items: center; margin-top: 12px; }
+.tira i { height: 4px; background: var(--line-strong); border-radius: 1px; }
+.tira i.x { height: 14px; background: var(--c); }
+.tira i.p { height: 14px; background: #fff; box-shadow: inset 0 0 0 2px var(--c); }
+.tira-pie { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.bloque .tira { max-width: 420px; height: 22px; margin: 0 0 4px; }
+.bloque .tira i.x, .bloque .tira i.p { height: 20px; }
+.bloque .tira-pie { max-width: 420px; margin-bottom: 14px; }
+.d-ocup { text-decoration: none; }
+.chip[aria-pressed="true"] { background: var(--ink); }
+@media (min-width: 900px) {
+  .ev { grid-template-columns: 96px 1fr auto; }
+  .ev-fecha b { font-size: 28px; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>window.VARIANT = { id: 'a' };</script>
+<script src="shared/data.js"></script>
+<script src="shared/app.js"></script>
+</body>
+</html>

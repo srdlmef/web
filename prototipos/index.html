@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Propuestas San Rafael MEF</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
+<style>
+/* Una columna de tres propuestas, cada una con su captura de móvil al lado. */
+:root {
+  --bg: #f5f6f7; --surface: #ffffff; --ink: #15191f; --muted: #555d68; --line: #dfe3e8; --accent: #15191f;
+  --font: "Archivo", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #121417; --surface: #1b1e22; --ink: #eef0f2; --muted: #a6adb6; --line: #2c3036; --accent: #eef0f2; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #121417; --surface: #1b1e22; --ink: #eef0f2; --muted: #a6adb6; --line: #2c3036; --accent: #eef0f2; color-scheme: dark; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--font); }
+.wrap { max-width: 1040px; margin: 0 auto; padding-block: 40px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.marca { display: flex; align-items: center; gap: 10px; font-weight: 800; font-stretch: 85%; font-size: 18px; margin-bottom: 28px; }
+.pez { width: 36px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.pez circle { fill: currentColor; stroke: none; }
+h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.1; font-stretch: 85%; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 12px; text-wrap: balance; }
+.intro { max-width: 62ch; color: var(--muted); margin: 0 0 8px; }
+.props { display: grid; gap: 20px; margin-top: 36px; }
+.prop { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+.prop img { width: 100%; max-width: 260px; height: auto; border-radius: 10px; border: 1px solid var(--line); display: block; }
+.prop h2 { font-size: 24px; font-stretch: 85%; margin: 0 0 6px; text-wrap: balance; }
+.prop p { margin: 0 0 12px; max-width: 58ch; }
+.prop .rasgos { margin: 0 0 16px; padding-left: 18px; color: var(--muted); }
+.prop .rasgos li { margin-bottom: 4px; }
+.colores { display: flex; gap: 6px; margin-bottom: 18px; }
+.colores span { width: 28px; height: 28px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12); }
+.abrir { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 8px; background: var(--accent); color: var(--bg); font-weight: 600; text-decoration: none; }
+.abrir:focus-visible { outline: 3px solid var(--muted); outline-offset: 2px; }
+.probar { margin-top: 40px; display: grid; gap: 8px; }
+.probar h2 { font-size: 22px; font-stretch: 85%; margin: 0 0 4px; }
+.probar ol { margin: 0; padding-left: 22px; max-width: 64ch; }
+.probar li { margin-bottom: 6px; }
+.pie { margin-top: 36px; color: var(--muted); font-size: 14px; max-width: 64ch; }
+@media (min-width: 720px) { .prop { grid-template-columns: 260px minmax(0, 1fr); gap: 32px; padding: 24px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="marca"><svg class="pez" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 4.5C12 20 28 22 37 12 28 2 12 4 3 19.5"/><circle cx="30.5" cy="10.2" r="1.5"/></svg>San Rafael MEF</div>
+  <h1>Tres propuestas para la nueva web</h1>
+  <p class="intro">Las tres tienen el mismo contenido y funcionan igual: calendario de actividades, casas con su ocupación y el formulario de solicitud, recursos y el panel de la responsable. Cambia el aspecto. Ábrelas en el móvil, que es donde más se van a usar.</p>
+
+  <div class="props">
+    <article class="prop">
+      <img src="img/a-horario.webp" alt="Propuesta A en el móvil: calendario en filas de horario con bandas negras por mes" width="520" height="1040">
+      <div>
+        <h2>A · Horario</h2>
+        <p>El calendario se lee como un horario de tren: fechas grandes a la izquierda y cada casa como una línea con su color y su código (MV, AL, RI).</p>
+        <ul class="rasgos">
+          <li>Cada casa lleva una tira con los días del mes, que muestra de un vistazo lo ocupado.</li>
+          <li>Cabecera roja, fondo blanco, letra estrecha y muy legible.</li>
+          <li>Es la más densa: cabe más información en la pantalla.</li>
+        </ul>
+        <div class="colores" aria-hidden="true"><span style="background:#c4161c"></span><span style="background:#15191f"></span><span style="background:#0b6e4f"></span><span style="background:#1d5fbf"></span><span style="background:#b8641b"></span></div>
+        <a class="abrir" href="a-horario.html">Abrir la propuesta A</a>
+      </div>
+    </article>
+    <article class="prop">
+      <img src="img/b-credencial.webp" alt="Propuesta B en el móvil: cada actividad con su fecha dentro de un sello redondo azul" width="520" height="1040">
+      <div>
+        <h2>B · Credencial</h2>
+        <p>Inspirada en San Rafael, que acompaña a Tobías en el camino, y en la credencial del peregrino. Cada actividad es un sello y cada día ocupado está sellado en tinta azul.</p>
+        <ul class="rasgos">
+          <li>Lo pendiente lleva un sello rojo a trazos; al enviar una solicitud aparece un sello grande.</li>
+          <li>Fondo claro azulado, letra con serifa en los títulos.</li>
+          <li>Es la más cálida y la que más recuerda a San Rafael.</li>
+        </ul>
+        <div class="colores" aria-hidden="true"><span style="background:#2446b3"></span><span style="background:#18214a"></span><span style="background:#c0392b"></span><span style="background:#f4f6fb"></span></div>
+        <a class="abrir" href="b-credencial.html">Abrir la propuesta B</a>
+      </div>
+    </article>
+    <article class="prop">
+      <img src="img/c-salidas.webp" alt="Propuesta C en el móvil: próximas actividades en un panel negro de estación con letras blancas" width="520" height="1040">
+      <div>
+        <h2>C · Panel de salidas</h2>
+        <p>Las próximas actividades aparecen en un panel negro, como el de una estación, con las letras que giran al cambiar de filtro. Lo pendiente se marca con una luz ámbar.</p>
+        <ul class="rasgos">
+          <li>El calendario destaca mucho; el resto de la web es claro y sobrio.</li>
+          <li>Letra estrecha en mayúsculas para las actividades.</li>
+          <li>Es la más llamativa a primera vista.</li>
+        </ul>
+        <div class="colores" aria-hidden="true"><span style="background:#121417"></span><span style="background:#f2a900"></span><span style="background:#eceef0"></span><span style="background:#ffffff"></span></div>
+        <a class="abrir" href="c-salidas.html">Abrir la propuesta C</a>
+      </div>
+    </article>
+  </div>
+
+  <section class="probar">
+    <h2>Qué probar en cada una</h2>
+    <ol>
+      <li>En <strong>Calendario</strong>, filtra por Delegación o por una casa.</li>
+      <li>En <strong>Casas</strong>, busca qué casas están libres en unas fechas.</li>
+      <li>Abre <strong>Molinoviejo</strong> y pulsa «Solicitar fechas». Intenta elegir días que crucen una fecha ocupada: no te deja.</li>
+      <li>Envía la solicitud y mira los dos correos que se enviarían.</li>
+      <li>En <strong>Panel</strong>, entra y acepta o deniega una solicitud (al denegar, escribes el motivo).</li>
+      <li>En <strong>Recursos</strong>, busca «círculos» o «vídeo».</li>
+    </ol>
+  </section>
+  <p class="pie">Las casas dlmEf, los centros, las personas y las fechas son de ejemplo. Los recursos son los títulos del Padlet actual. En los prototipos no se guarda nada ni se envían correos de verdad. El logo del pez es el mismo en las tres.</p>
+</div>
+</body>
+</html>
