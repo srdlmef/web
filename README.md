@@ -31,7 +31,7 @@ En Vercel (**Settings → Environment Variables**). Plantilla en `.env.example`.
 | `CRON_SECRET` | Protege el recordatorio diario |
 | `APP_URL` | Dirección pública, p. ej. `https://<proyecto>.vercel.app` |
 
-Requiere Node 22 o superior.
+Requiere Node 22 (`engines` en `package.json`; Vercel lo toma de ahí).
 
 ## Desarrollo en local
 

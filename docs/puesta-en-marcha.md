@@ -24,9 +24,8 @@ La web manda los correos desde `srdlmef@gmail.com`. Para ello Gmail necesita una
 
 1. Entra en <https://vercel.com> con srdlmef y pulsa **Add New… → Project**.
 2. Elige el repositorio `srdlmef/web` y pulsa **Import**.
-3. En **Settings → General → Node.js Version** elige **22.x** o superior (la web lo necesita).
-4. Todavía no pulses Deploy con las variables vacías: continúa con los pasos 4 a 6 y vuelve aquí. (Si ya se desplegó, no pasa nada: se redespliega después.)
-5. Anota la dirección del proyecto, del tipo `https://<proyecto>.vercel.app`. Se usa en el paso siguiente y en `APP_URL`.
+3. Pulsa **Deploy**. El primer despliegue puede fallar porque aún faltan las variables: no pasa nada, se redespliega en el paso 6. La versión de Node (22) la toma Vercel de `package.json`.
+4. Cuando termine (aunque sea con error), abre el proyecto y anota su dirección, del tipo `https://<proyecto>.vercel.app` (en **Settings → Domains**). Se usa en el paso siguiente y en `APP_URL`.
 
 ## 4. Cliente OAuth de Google (para entrar al panel)
 
@@ -37,7 +36,7 @@ La web manda los correos desde `srdlmef@gmail.com`. Para ello Gmail necesita una
    `https://<proyecto>.vercel.app/api/auth/callback/google`
    (con la dirección real de Vercel del paso 3).
 5. Crea el cliente. Copia el **ID de cliente** (`AUTH_GOOGLE_ID`) y el **Secreto** (`AUTH_GOOGLE_SECRET`).
-6. Solo entran en el panel los correos de `ADMIN_EMAILS` y con la cuenta de Google verificada.
+6. Vuelve a **Pantalla de consentimiento de OAuth** (o **Público**) y pulsa **Publicar aplicación**, para que pase de «Prueba» a «En producción». Con los permisos básicos (correo y perfil) no hace falta verificación de Google. Si no la publicas, solo podrán entrar los usuarios de prueba que añadas a mano y los demás verán «Acceso bloqueado» de Google.
 
 ## 5. Almacén de ficheros (Blob)
 
@@ -45,7 +44,7 @@ Las fotos y PDF que se suben desde el panel van a Vercel Blob.
 
 1. En el proyecto de Vercel: pestaña **Storage → Create Database → Blob**. Nombre: `san-rafael-blob`.
 2. Conéctalo al proyecto (**Connect Project**). Vercel crea solo la variable `BLOB_READ_WRITE_TOKEN`.
-3. Para la importación (paso 8) necesitas ese valor: en **Settings → Environment Variables** pulsa el ojo junto a `BLOB_READ_WRITE_TOKEN` y cópialo.
+3. Para la importación (paso 8) necesitas ese valor: en **Settings → Environment Variables** pulsa el ojo junto a `BLOB_READ_WRITE_TOKEN` y cópialo. Si no se puede ver, la persona técnica puede ejecutar `vercel env pull` o copiarlo de la página del almacén (pestaña **.env.local**).
 
 ## 6. Variables de entorno en Vercel
 
@@ -75,7 +74,9 @@ El recordatorio diario de solicitudes pendientes lo lanza Vercel solo (está en 
 Se hace una sola vez, desde un ordenador con el código y Node 22+ y pnpm (lo hace la persona técnica de la delegación):
 
 1. `pnpm i`
-2. `DATABASE_URL="<cadena pooled de Neon>" pnpm db:migrate`
+2. `DATABASE_URL="<cadena directa de Neon>" pnpm db:migrate`
+
+Para las migraciones Neon recomienda la cadena directa: en Neon desactiva **Connection pooling** y copia la cadena sin `-pooler` solo para este comando (la de Vercel sigue siendo la *pooled*).
 
 La migración activa la extensión `btree_gist` en Neon (está permitida) y crea todas las tablas.
 
@@ -88,10 +89,11 @@ También una sola vez, desde el mismo ordenador:
    DATABASE_URL=<cadena pooled de Neon>
    BLOB_READ_WRITE_TOKEN=<token del paso 5>
    ```
+   El token es necesario para subir los PDF; sin él se importa todo lo demás y los PDF salen como «sin subir».
 2. Deja los 9 PDF de recursos en la carpeta `.import/recursos/`. Esa carpeta no está en el repositorio: los PDF solo existen en el ordenador de quien desarrolló la web, hay que pedírselos.
 3. Ejecuta: `pnpm importar <ruta-al-Excel>` (por ejemplo `pnpm importar ~/Descargas/eventos.xlsx`). El Excel nunca se sube al repositorio.
 4. Al terminar muestra un resumen: reservas y actividades nuevas, choques y filas a revisar. Se puede repetir sin miedo: no duplica lo ya importado.
-5. Si no pusiste `BLOB_READ_WRITE_TOKEN`, los PDF salen como «sin subir»; vuelve a ejecutar el comando con el token y se suben.
+5. Los PDF «sin subir» se suben volviendo a ejecutar el comando con el token puesto.
 6. Tres recursos de listas de libros eran imágenes y no se importan: la responsable los sube como PDF desde **Panel → Recursos**.
 
 ## 9. Comprobaciones finales (a mano, en el despliegue de Vercel)
