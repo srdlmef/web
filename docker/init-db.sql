@@ -1,0 +1,2 @@
+CREATE DATABASE sr_dev;
+CREATE DATABASE sr_test;

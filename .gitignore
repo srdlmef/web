@@ -1,3 +1,14 @@
 .taste-skill/
 .impeccable/hook.cache.json
 prototipos/capturas/
+.env*
+!.env.example
+.next/
+node_modules/
+test-results/
+playwright-report/
+.claude/worktrees/
+.superpowers/
+next-env.d.ts
+*.tsbuildinfo
+*.xlsx
