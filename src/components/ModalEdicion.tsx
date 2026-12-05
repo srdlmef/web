@@ -17,7 +17,6 @@ export function ModalEdicion({ volver, titulo, children }: { volver: string; tit
   useEffect(() => { dialogo.current?.showModal(); }, []);
   return (
     <dialog ref={dialogo} className="modal" aria-label={titulo} onClose={cerrar}>
-      <form method="dialog" className="modal-cab"><button className="btn btn-corto">Cerrar</button></form>
       <Cerrar.Provider value={cerrar}>{children}</Cerrar.Provider>
     </dialog>
   );
