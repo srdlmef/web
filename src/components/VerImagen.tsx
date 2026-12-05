@@ -10,7 +10,10 @@ export function VerImagen({ url, titulo }: { url: string; titulo: string }) {
         Ver imagen<span className="sr-only">: {titulo}</span>
       </button>
       <dialog ref={dialogo} className="visor" aria-label={titulo} onClick={(e) => e.target === e.currentTarget && dialogo.current?.close()}>
-        <form method="dialog"><button className="btn visor-cerrar">Cerrar</button></form>
+        <form method="dialog">
+          <a className="btn" href={`${url}?download=1`} download>Descargar</a>
+          <button className="btn">Cerrar</button>
+        </form>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={url} alt={titulo} loading="lazy" />
       </dialog>
