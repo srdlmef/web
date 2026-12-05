@@ -12,7 +12,6 @@ function Tarjeta({ c }: { c: CasaPublica }) {
       <Link className="casa-link" href={`/casas/${c.slug}`}>
         <span className="casa-cab"><Chip casa={c} /><span className="casa-nom">{c.nombre}</span></span>
         <span className="casa-meta">{[c.lugar, c.zona].filter(Boolean).join(', ')}{c.plazas ? ` · ${c.plazas} plazas` : ''}</span>
-        <span className="casa-estado">{c.solicitable ? 'Se solicita en esta web' : 'Se reserva en su web'}</span>
       </Link>
     </li>
   );

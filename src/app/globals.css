@@ -112,7 +112,6 @@ legend { font-family: var(--font-head); font-weight: 700; font-size: 18px; paddi
 .casa-nom { font: 700 19px/1.2 var(--font-head); }
 .casa-meta { color: var(--muted); font-size: 15px; }
 .casa-estado { font-size: 14px; font-weight: 500; }
-.casa-ext .casa-estado { color: var(--muted); }
 .casa-ficha-cab { display: flex; gap: 12px; align-items: flex-start; }
 .casa-ficha-cab .linea { margin-top: 6px; height: 26px; min-width: 36px; font-size: 13px; }
 .casa-texto { max-width: 60ch; margin: 0 0 16px; }
