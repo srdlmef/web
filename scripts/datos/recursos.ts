@@ -1,13 +1,16 @@
 export const CATEGORIAS = ['Círculos', 'Libros', 'Formación', 'Vídeos', 'Webs'] as const;
 
 type Base = { categoria: (typeof CATEGORIAS)[number]; titulo: string; descripcion: string };
-export type RecursoImport = Base & ({ tipo: 'pdf'; fichero: string } | { tipo: 'video' | 'web'; url: string });
+export type RecursoImport = Base & ({ tipo: 'pdf' | 'imagen'; fichero: string } | { tipo: 'video' | 'web'; url: string });
 
 export const RECURSOS: RecursoImport[] = [
   { categoria: 'Círculos', titulo: 'Guion de círculos de San Rafael', descripcion: 'Con explicación de cada pregunta.', tipo: 'pdf', fichero: 'guion-circulos-san-rafael.pdf' },
   { categoria: 'Círculos', titulo: 'Guion de círculo del curso profesional', descripcion: 'Para círculos de profesionales.', tipo: 'pdf', fichero: 'guion-circulo-curso-profesional.pdf' },
   { categoria: 'Círculos', titulo: 'Guiones para las charlas de círculo', descripcion: 'Ayuda para preparar la charla.', tipo: 'pdf', fichero: 'guiones-charlas-circulo.pdf' },
   { categoria: 'Círculos', titulo: 'Temario de retiros mensuales SR', descripcion: 'Temario y exámenes.', tipo: 'pdf', fichero: 'temario-retiros-mensuales-sr.pdf' },
+  { categoria: 'Libros', titulo: '32 libros para bachilleres', descripcion: 'Lista para chicas de bachillerato.', tipo: 'imagen', fichero: '32-libros-bachilleres.png' },
+  { categoria: 'Libros', titulo: '22 libros para la ESO', descripcion: 'Lista para chicas de la ESO.', tipo: 'imagen', fichero: '22-libros-eso.jpg' },
+  { categoria: 'Libros', titulo: 'Libros de gente del Opus Dei', descripcion: 'Recomendaciones.', tipo: 'imagen', fichero: 'libros-opus-dei.png' },
   { categoria: 'Libros', titulo: '110 novelas imprescindibles para una universitaria', descripcion: 'Lista para universitarias.', tipo: 'pdf', fichero: '110-novelas-universitaria.pdf' },
   { categoria: 'Formación', titulo: 'Posible guion de dirección espiritual', descripcion: 'Guion orientativo.', tipo: 'pdf', fichero: 'guion-direccion-espiritual.pdf' },
   { categoria: 'Formación', titulo: 'Corazón vibrante', descripcion: 'Recursos para conversaciones.', tipo: 'pdf', fichero: 'corazon-vibrante.pdf' },
@@ -19,4 +22,3 @@ export const RECURSOS: RecursoImport[] = [
   { categoria: 'Webs', titulo: 'Zooming', descripcion: 'Estancias en Administraciones: cabeza, corazón y manos.', tipo: 'web', url: 'https://zooming.fasefundacion.org/' },
 ];
 
-export const PENDIENTES_RESPONSABLE = ['32 libros para bachilleres (Libros)', '22 libros para la ESO (Libros)', 'Libros de gente del Opus Dei (Libros)'];

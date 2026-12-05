@@ -6,7 +6,7 @@ import {
 export const organizaEnum = pgEnum('organiza', ['delegacion', 'otro']);
 export const estadoEnum = pgEnum('estado_reserva', ['pendiente', 'aprobada', 'denegada', 'cancelada']);
 export const origenEnum = pgEnum('origen_reserva', ['web', 'panel', 'actividad']);
-export const tipoRecursoEnum = pgEnum('tipo_recurso', ['pdf', 'video', 'web']);
+export const tipoRecursoEnum = pgEnum('tipo_recurso', ['pdf', 'video', 'web', 'imagen']);
 
 export const casas = pgTable('casas', {
   id: serial('id').primaryKey(),

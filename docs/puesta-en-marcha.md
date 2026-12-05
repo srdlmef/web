@@ -40,9 +40,9 @@ La web manda los correos desde `srdlmef@gmail.com`. Para ello Gmail necesita una
 
 ## 5. Almacén de ficheros (Blob)
 
-Las fotos y PDF que se suben desde el panel van a Vercel Blob.
+Las fotos, imágenes y PDF que se suben desde el panel van a Vercel Blob.
 
-1. En el proyecto de Vercel: pestaña **Storage → Create Database → Blob**. Nombre: `san-rafael-blob`.
+1. En el proyecto de Vercel: pestaña **Storage → Create Database → Blob**. Nombre: `san-rafael-blob`. En **Access** elige **Public** (con un Blob privado la subida falla y no se puede cambiar después).
 2. Conéctalo al proyecto (**Connect Project**). Vercel crea solo la variable `BLOB_READ_WRITE_TOKEN`.
 3. Para la importación (paso 8) necesitas ese valor: en **Settings → Environment Variables** pulsa el ojo junto a `BLOB_READ_WRITE_TOKEN` y cópialo. Si no se puede ver, la persona técnica puede ejecutar `vercel env pull` o copiarlo de la página del almacén (pestaña **.env.local**).
 
@@ -89,12 +89,11 @@ También una sola vez, desde el mismo ordenador:
    DATABASE_URL=<cadena pooled de Neon>
    BLOB_READ_WRITE_TOKEN=<token del paso 5>
    ```
-   El token es necesario para subir los PDF; sin él se importa todo lo demás y los PDF salen como «sin subir».
-2. Deja los 9 PDF de recursos en la carpeta `.import/recursos/`. Esa carpeta no está en el repositorio: los PDF solo existen en el ordenador de quien desarrolló la web, hay que pedírselos.
+   El token es necesario para subir los ficheros de recursos; sin él se importa todo lo demás y los ficheros salen como «sin subir».
+2. Deja los 12 ficheros de recursos (9 PDF y 3 imágenes de listas de libros) en la carpeta `.import/recursos/`. Esa carpeta no está en el repositorio: los ficheros solo existen en el ordenador de quien desarrolló la web, hay que pedírselos.
 3. Ejecuta: `pnpm importar <ruta-al-Excel>` (por ejemplo `pnpm importar ~/Descargas/eventos.xlsx`). El Excel nunca se sube al repositorio.
 4. Al terminar muestra un resumen: reservas y actividades nuevas, choques y filas a revisar. Se puede repetir sin miedo: no duplica lo ya importado.
-5. Los PDF «sin subir» se suben volviendo a ejecutar el comando con el token puesto.
-6. Tres recursos de listas de libros eran imágenes y no se importan: la responsable los sube como PDF desde **Panel → Recursos**.
+5. Los ficheros «sin subir» se suben volviendo a ejecutar el comando con el token puesto.
 
 ## 9. Comprobaciones finales (a mano, en el despliegue de producción de Vercel)
 

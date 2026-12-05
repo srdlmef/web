@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import { basename, extname, join } from 'node:path';
 import ExcelJS from 'exceljs';
 import { and, eq } from 'drizzle-orm';
 import { db, pool } from '@/db';
@@ -7,7 +7,7 @@ import { actividades, casas, categoriasRecurso, centros, recursos, reservas } fr
 import { esChoque, guardarActividad } from '@/lib/reservas';
 import { subirFichero } from '@/lib/subidas';
 import { CASAS } from './datos/casas';
-import { CATEGORIAS, PENDIENTES_RESPONSABLE, RECURSOS } from './datos/recursos';
+import { CATEGORIAS, RECURSOS } from './datos/recursos';
 import { CENTROS_OFICIALES, claveFila, clasificar, serialAIso, type FilaExcel } from './excel';
 
 export type Resumen = {
@@ -17,7 +17,7 @@ export type Resumen = {
   saltadas: Record<string, number>;
   choques: string[];
   aRevisar: string[];
-  recursos: { subidos: string[]; sinSubir: string[]; pendientes: string[] };
+  recursos: { subidos: string[]; sinSubir: string[] };
 };
 
 export const CARPETA_RECURSOS = '.import/recursos';
@@ -60,10 +60,13 @@ export async function leerFilas(ruta: string): Promise<FilaExcel[]> {
   return filas;
 }
 
-async function subirPdf(ruta: string): Promise<string> {
+const MIME: Record<string, string> = { '.pdf': 'application/pdf', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
+
+async function subirLocal(ruta: string): Promise<string> {
   const datos = await readFile(ruta).catch(() => { throw new Error(`no está ${ruta}`); });
-  if (datos.subarray(0, 5).toString('latin1') !== '%PDF-') throw new Error(`${ruta} no es un PDF`);
-  return subirFichero(new File([datos], basename(ruta), { type: 'application/pdf' }), 'recursos');
+  const type = MIME[extname(ruta).toLowerCase()] ?? '';
+  if (type === 'application/pdf' && datos.subarray(0, 5).toString('latin1') !== '%PDF-') throw new Error(`${ruta} no es un PDF`);
+  return subirFichero(new File([datos], basename(ruta), { type }), 'recursos');
 }
 
 async function importarRecursos(r: Resumen['recursos'], carpeta: string) {
@@ -80,10 +83,10 @@ async function importarRecursos(r: Resumen['recursos'], carpeta: string) {
     if (hay) continue;
 
     let url: string;
-    if (rec.tipo === 'pdf') {
+    if ('fichero' in rec) {
       if (!process.env.BLOB_READ_WRITE_TOKEN) { r.sinSubir.push(`${rec.titulo} (sin BLOB_READ_WRITE_TOKEN)`); continue; }
       try {
-        url = await subirPdf(join(carpeta, rec.fichero));
+        url = await subirLocal(join(carpeta, rec.fichero));
         r.subidos.push(rec.titulo);
       } catch (e) {
         r.sinSubir.push(`${rec.titulo} (${(e as Error).message})`);
@@ -99,7 +102,7 @@ export async function importar(ruta: string, carpeta = CARPETA_RECURSOS): Promis
   const filas = (await leerFilas(ruta)).map((f) => ({ f, c: clasificar(f) }));
   const resumen: Resumen = {
     filas: filas.length, nuevas: { reservas: 0, actividades: 0 }, existentes: 0, saltadas: {}, choques: [], aRevisar: [],
-    recursos: { subidos: [], sinSubir: [], pendientes: PENDIENTES_RESPONSABLE },
+    recursos: { subidos: [], sinSubir: [] },
   };
 
   await db.insert(casas).values(CASAS).onConflictDoNothing({ target: casas.slug });
@@ -151,13 +154,12 @@ function imprimir(r: Resumen) {
   lista('A revisar', r.aRevisar);
   lista('Recursos subidos a Blob', r.recursos.subidos);
   lista('Recursos sin subir (no se crean hasta subirlos)', r.recursos.sinSubir);
-  lista('Pendiente para la responsable (subir como PDF desde el panel)', r.recursos.pendientes);
 }
 
 if (process.argv[1]?.endsWith('importar.ts')) {
   const ruta = process.argv[2];
   if (!ruta || !process.env.DATABASE_URL) {
-    console.error(`Uso: pnpm importar <ruta.xlsx> [carpeta de PDF, por defecto ${CARPETA_RECURSOS}]`);
+    console.error(`Uso: pnpm importar <ruta.xlsx> [carpeta de ficheros, por defecto ${CARPETA_RECURSOS}]`);
     process.exit(1);
   }
   importar(ruta, process.argv[3]).then(imprimir)

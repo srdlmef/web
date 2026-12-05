@@ -82,7 +82,8 @@ test('editar conserva el slug y ocultar/mostrar cambia visible', async () => {
 
 test('subirFichero rechaza un text/plain antes de llamar a Blob', async () => {
   await expect(subirFichero(new File(['hola'], 'a.txt', { type: 'text/plain' }), 'casas')).rejects.toThrow();
-  await expect(subirFichero(new File(['x'], 'a.png', { type: 'image/png' }), 'recursos')).rejects.toThrow();
+  await expect(subirFichero(new File(['x'], 'a.pdf', { type: 'application/pdf' }), 'casas')).rejects.toThrow();
+  await expect(subirFichero(new File(['<svg/>'], 'a.svg', { type: 'image/svg+xml' }), 'recursos')).rejects.toThrow();
   await expect(subirFichero(new File(['<svg/>'], 'a.svg', { type: 'image/svg+xml' }), 'casas')).rejects.toThrow();
   await expect(subirFichero(new File([new Uint8Array(10 * 1024 * 1024 + 1)], 'a.png', { type: 'image/png' }), 'casas')).rejects.toThrow();
   expect(put).not.toHaveBeenCalled();
@@ -120,7 +121,7 @@ test('ruta de subidas: solo admin y solo carpetas conocidas', async () => {
   };
   expect((await llamar('casas/a.png')).status).toBe(200);
   const ok = await (await llamar('recursos/a.pdf')).json();
-  expect(ok.cfg).toMatchObject({ allowedContentTypes: ['application/pdf'], maximumSizeInBytes: 10485760, addRandomSuffix: true });
+  expect(ok.cfg).toMatchObject({ allowedContentTypes: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/avif'], maximumSizeInBytes: 10485760, addRandomSuffix: true });
   expect((await llamar('otra/a.png')).status).toBe(400);
   sesion.actual = { user: { email: 'otra@example.com' } };
   expect((await llamar('casas/a.png')).status).toBe(400);

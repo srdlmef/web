@@ -5,9 +5,8 @@ import Link from 'next/link';
 import { useActionState, useRef, useState, useTransition } from 'react';
 import type { CategoriaRecurso, Recurso } from '@/db/esquema';
 import type { EstadoForm } from '@/lib/formularios';
+import { MAX_BYTES, TIPOS_SUBIDA } from '@/lib/subidas';
 import { guardarRecursoAccion } from './acciones';
-
-const MAX = 10 * 1024 * 1024;
 
 export function FormularioRecurso({ categorias, editar }: { categorias: CategoriaRecurso[]; editar?: Recurso }) {
   const [estado, accion, enviando] = useActionState<EstadoForm, FormData>(guardarRecursoAccion, {});
@@ -24,15 +23,15 @@ export function FormularioRecurso({ categorias, editar }: { categorias: Categori
     const f = fichero.current?.files?.[0];
     setErrorSubida('');
     if (f) {
-      if (f.type !== 'application/pdf') return setErrorSubida('Sube un PDF.');
-      if (f.size > MAX) return setErrorSubida('El PDF no puede superar los 10 MB.');
+      if (!(TIPOS_SUBIDA.recursos as readonly string[]).includes(f.type)) return setErrorSubida('Sube un PDF o una imagen JPG, PNG, WebP o AVIF.');
+      if (f.size > MAX_BYTES) return setErrorSubida('El fichero no puede superar los 10 MB.');
       setSubiendo(true);
       try {
         const blob = await upload(`recursos/${f.name}`, f, { access: 'public', handleUploadUrl: '/api/subidas' });
         fd.set('urlSubida', blob.url);
       } catch {
         setSubiendo(false);
-        return setErrorSubida('No se pudo subir el PDF. Inténtalo de nuevo.');
+        return setErrorSubida('No se pudo subir el fichero. Inténtalo de nuevo.');
       }
       setSubiendo(false);
     }
@@ -67,13 +66,14 @@ export function FormularioRecurso({ categorias, editar }: { categorias: Categori
           <option value="web">Web</option>
           <option value="video">Vídeo</option>
           <option value="pdf">PDF</option>
+          <option value="imagen">Imagen</option>
         </select>
         {e.tipo && <small className="error">{e.tipo}</small>}
       </label>
       <label className="campo">
-        <span>Subir PDF</span>
-        <input ref={fichero} type="file" name="fichero" accept="application/pdf" />
-        <small className="nota">Si subes un PDF, se usa en vez del enlace y el tipo pasa a PDF.</small>
+        <span>Subir PDF o imagen</span>
+        <input ref={fichero} type="file" name="fichero" accept={TIPOS_SUBIDA.recursos.join(',')} />
+        <small className="nota">Si subes un fichero, se usa en vez del enlace y el tipo pasa a PDF o Imagen.</small>
         {errorSubida && <small className="error" role="alert">{errorSubida}</small>}
       </label>
       <label className="campo">

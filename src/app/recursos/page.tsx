@@ -6,12 +6,14 @@ export const dynamic = 'force-dynamic';
 const ICONOS = {
   pdf: 'M6 3h8l4 4v14H6zM14 3v4h4',
   video: 'M4 6h11v12H4zM15 10l5-3v10l-5-3',
+  imagen: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15 9.5a1.5 1.5 0 1 0 0-.01',
   web: 'M10 14a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1 1M14 10a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1-1',
 };
 const TIPOS = {
   pdf: { clase: 'pdf', etiqueta: 'PDF', accion: 'Abrir PDF' },
   video: { clase: 'video', etiqueta: 'Vídeo', accion: 'Ver vídeo' },
   web: { clase: 'web', etiqueta: 'Web', accion: 'Abrir web' },
+  imagen: { clase: 'imagen', etiqueta: 'Imagen', accion: 'Ver imagen' },
 } as const;
 
 const esHttp = (u: string) => /^https?:\/\//i.test(u);

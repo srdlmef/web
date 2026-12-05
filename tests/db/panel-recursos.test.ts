@@ -62,6 +62,9 @@ test('PDF subido → tipo pdf; URL que no es del blob de recursos → error', as
   const r = await a.guardarRecursoAccion({}, fd({ ...base, urlSubida: PDF }));
   expect(r.ok).toBe(true);
   expect((await db.select().from(recursos).where(eq(recursos.titulo, 'Guía')))[0]).toMatchObject({ tipo: 'pdf', url: PDF, orden: 1, visible: true });
+  const IMG = 'https://abc.public.blob.vercel-storage.com/recursos/lista-x1.png';
+  expect((await a.guardarRecursoAccion({}, fd({ ...base, titulo: 'Lista', urlSubida: IMG }))).ok).toBe(true);
+  expect((await db.select().from(recursos).where(eq(recursos.titulo, 'Lista')))[0]).toMatchObject({ tipo: 'imagen', url: IMG });
 });
 
 test('enlace pegado con tipo; validaciones de categoría, título y tipo', async () => {

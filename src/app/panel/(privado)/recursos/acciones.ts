@@ -9,7 +9,7 @@ import { enlaceValido, texto, valoresDe, type EstadoForm } from '@/lib/formulari
 import { esUrlBlob } from '@/lib/subidas';
 
 const DESDE = '/panel/recursos';
-const TIPOS = ['pdf', 'video', 'web'] as const;
+const TIPOS = ['pdf', 'video', 'web', 'imagen'] as const;
 
 const revalidar = () => { for (const r of [DESDE, '/recursos']) revalidatePath(r); };
 
@@ -47,11 +47,11 @@ export async function guardarRecursoAccion(_: EstadoForm, fd: FormData): Promise
   let url = '';
   let tipo = tipoTexto as (typeof TIPOS)[number];
   if (urlSubida) {
-    if (esUrlBlob(urlSubida, 'recursos')) { url = urlSubida; tipo = 'pdf'; } else errores.enlace = 'El PDF no es válido.';
+    if (esUrlBlob(urlSubida, 'recursos')) { url = urlSubida; tipo = /\.pdf$/i.test(new URL(urlSubida).pathname) ? 'pdf' : 'imagen'; } else errores.enlace = 'El fichero no es válido.';
   } else if (enlace) {
     if (enlaceValido(enlace)) url = enlace; else errores.enlace = 'Escribe un enlace completo, con https://.';
   } else if (id === undefined) {
-    errores.enlace = 'Sube un PDF o pega un enlace.';
+    errores.enlace = 'Sube un PDF o una imagen, o pega un enlace.';
   }
 
   if (Object.keys(errores).length) return { errores, valores: valoresDe(fd) };

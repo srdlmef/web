@@ -15,8 +15,8 @@ vi.mock('@vercel/blob', () => ({
 }));
 
 const CABECERA = ['FECHA_INICIO', 'FECHA_FIN', 'ACTIVIDAD', 'TIPO', 'LUGAR', 'ASOCIACION', 'DESCRIPCION', 'ESTADO', 'OBSERVACIONES'];
-const ENLACES = RECURSOS.filter((r) => r.tipo !== 'pdf').length;
-const PDFS = RECURSOS.length - ENLACES;
+const ENLACES = RECURSOS.filter((r) => !('fichero' in r)).length;
+const FICHEROS = RECURSOS.length - ENLACES;
 let dir: string;
 
 beforeEach(async () => {
@@ -60,8 +60,7 @@ test('importar dos veces deja las mismas cuentas', async () => {
     saltadas: { hueco: 1, anulado: 1 }, choques: [],
     aRevisar: ['Jornadas Universitarias (Molino Pb, 2027-02-12 – 2027-02-14)'],
   });
-  expect(r1.recursos.sinSubir).toHaveLength(PDFS);
-  expect(r1.recursos.pendientes).toHaveLength(3);
+  expect(r1.recursos.sinSubir).toHaveLength(FICHEROS);
   expect(despues1).toMatchObject({ reservas: 3, actividades: 2, casas: 7, centros: 12, categoriasRecurso: 5, recursos: ENLACES });
 
   const r2 = await importar(ruta, dir);
@@ -84,7 +83,7 @@ test('con token sube el PDF local y crea el recurso con la URL de Blob', async (
 
   const r1 = await importar(ruta, dir);
   expect(r1.recursos.subidos).toEqual([pdf.titulo]);
-  expect(r1.recursos.sinSubir).toHaveLength(PDFS - 1);
+  expect(r1.recursos.sinSubir).toHaveLength(FICHEROS - 1);
   const [rec] = await db.select().from(recursos).where(eq(recursos.titulo, pdf.titulo));
   expect(rec).toMatchObject({ tipo: 'pdf', url: `https://x.public.blob.vercel-storage.com/recursos/${pdf.fichero}` });
 

@@ -157,7 +157,7 @@ export async function solicitudEnviada(id: number) {
   return r ?? null;
 }
 
-export type RecursoPublico = { id: number; titulo: string; descripcion: string; tipo: 'pdf' | 'video' | 'web'; url: string };
+export type RecursoPublico = { id: number; titulo: string; descripcion: string; tipo: 'pdf' | 'video' | 'web' | 'imagen'; url: string };
 
 const plano = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 

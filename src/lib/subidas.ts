@@ -2,9 +2,11 @@ import { put } from '@vercel/blob';
 
 export const MAX_BYTES = 10 * 1024 * 1024;
 
+const IMAGENES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'] as const;
+
 export const TIPOS_SUBIDA = {
-  casas: ['image/jpeg', 'image/png', 'image/webp', 'image/avif'],
-  recursos: ['application/pdf'],
+  casas: IMAGENES,
+  recursos: ['application/pdf', ...IMAGENES],
 } as const;
 
 export type Carpeta = keyof typeof TIPOS_SUBIDA;
@@ -25,7 +27,7 @@ export function esUrlBlob(url: string, carpeta: Carpeta): boolean {
 }
 
 export async function subirFichero(f: File, carpeta: Carpeta): Promise<string> {
-  if (!(TIPOS_SUBIDA[carpeta] as readonly string[]).includes(f.type)) throw new Error(carpeta === 'casas' ? 'Sube una imagen JPG, PNG, WebP o AVIF.' : 'Sube un PDF.');
+  if (!(TIPOS_SUBIDA[carpeta] as readonly string[]).includes(f.type)) throw new Error(carpeta === 'casas' ? 'Sube una imagen JPG, PNG, WebP o AVIF.' : 'Sube un PDF o una imagen.');
   if (f.size === 0 || f.size > MAX_BYTES) throw new Error('El fichero no puede superar los 10 MB.');
   const { url } = await put(`${carpeta}/${f.name}`, f, { access: 'public', addRandomSuffix: true });
   return url;
