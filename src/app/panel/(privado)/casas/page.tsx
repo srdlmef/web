@@ -62,8 +62,9 @@ export default async function PanelCasas({ searchParams }: PageProps<'/panel/cas
       )}
       {editar && (
         <ModalEdicion key={editar.id} volver="/panel/casas" titulo={`Editar ${editar.nombre}`}>
-          <FormularioCasa editar={editar} />
-          <FormularioFoto id={editar.id} />
+          <FormularioCasa editar={editar}>
+            <FormularioFoto id={editar.id} />
+          </FormularioCasa>
         </ModalEdicion>
       )}
     </>
