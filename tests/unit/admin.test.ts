@@ -35,13 +35,18 @@ test('destinoPanel solo acepta rutas del panel y si no vuelve a /panel', () => {
   }
 });
 
-test('DEV_ADMIN_EMAIL solo vale en desarrollo', async () => {
-  const { emailSesion } = await import('@/lib/admin');
-  vi.stubEnv('DEV_ADMIN_EMAIL', 'srdlmef@gmail.com');
+test('DEV_SKIP_LOGIN solo vale en desarrollo y con true', async () => {
+  const { emailAdmin } = await import('@/lib/admin');
+  vi.stubEnv('ADMIN_EMAILS', 'srdlmef@gmail.com, otra@x.es');
+  vi.stubEnv('DEV_SKIP_LOGIN', 'true');
   vi.stubEnv('NODE_ENV', 'production');
-  expect(await emailSesion()).toBeUndefined();
+  expect(await emailAdmin()).toBeNull();
   vi.stubEnv('NODE_ENV', 'test');
-  expect(await emailSesion()).toBeUndefined();
+  expect(await emailAdmin()).toBeNull();
   vi.stubEnv('NODE_ENV', 'development');
-  expect(await emailSesion()).toBe('srdlmef@gmail.com');
+  expect(await emailAdmin()).toBe('srdlmef@gmail.com');
+  vi.stubEnv('ADMIN_EMAILS', '');
+  expect(await emailAdmin()).toBe('dev@localhost');
+  vi.stubEnv('DEV_SKIP_LOGIN', '1');
+  expect(await emailAdmin()).toBeNull();
 });

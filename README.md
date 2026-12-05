@@ -30,7 +30,7 @@ En Vercel (**Settings → Environment Variables**, solo en Production). Plantill
 | `BLOB_READ_WRITE_TOKEN` | Subida de fotos, imágenes y PDF (lo crea Vercel al conectar el Blob) |
 | `CRON_SECRET` | Protege el recordatorio diario |
 | `APP_URL` | Dirección pública, p. ej. `https://<proyecto>.vercel.app` |
-| `DEV_ADMIN_EMAIL` | Solo en local: con `pnpm dev`, entra al panel como este correo sin pasar por Google (tiene que estar en `ADMIN_EMAILS`). Se ignora fuera de desarrollo |
+| `DEV_SKIP_LOGIN` | Solo en local: con `true` y `pnpm dev`, entras al panel sin iniciar sesión (como el primer correo de `ADMIN_EMAILS`, o `dev@localhost` si está vacío). Se ignora fuera de desarrollo |
 
 Requiere Node 26 (`engines` en `package.json`; Vercel lo toma de ahí).
 
