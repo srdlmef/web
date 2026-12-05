@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { asc } from 'drizzle-orm';
 import { AccionFila } from '@/components/AccionFila';
+import { ModalEdicion } from '@/components/ModalEdicion';
 import { db } from '@/db';
 import { casas } from '@/db/esquema';
 import { leerId, requireAdmin } from '@/lib/admin';
@@ -41,9 +42,8 @@ export default async function PanelCasas({ searchParams }: PageProps<'/panel/cas
                     <AccionFila accion={quitarFotoCasaAccion} campos={{ id: c.id, url: f }} texto="Quitar foto" peligro confirmar="¿Quitar esta foto?" />
                   </div>
                 ))}
-                {editar?.id === c.id && <FormularioFoto id={c.id} />}
                 <div className="sol-acc">
-                  <Link className="btn btn-corto" href={`/panel/casas?editar=${c.id}`}>Editar</Link>
+                  <Link className="btn btn-corto" href={`/panel/casas?editar=${c.id}`} scroll={false}>Editar</Link>
                   <AccionFila accion={ocultarCasaAccion} campos={{ id: c.id, visible: String(!c.visible) }} texto={c.visible ? 'Ocultar' : 'Mostrar'} />
                 </div>
               </li>
@@ -51,7 +51,13 @@ export default async function PanelCasas({ searchParams }: PageProps<'/panel/cas
           </ul>
         )
         : <p className="vacio">Todavía no hay casas.</p>}
-      <FormularioCasa key={editar?.id ?? 'nueva'} editar={editar} />
+      <FormularioCasa key="nueva" />
+      {editar && (
+        <ModalEdicion key={editar.id} volver="/panel/casas" titulo={`Editar ${editar.nombre}`}>
+          <FormularioCasa editar={editar} />
+          <FormularioFoto id={editar.id} />
+        </ModalEdicion>
+      )}
     </>
   );
 }

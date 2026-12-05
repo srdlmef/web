@@ -4,12 +4,14 @@ import { upload } from '@vercel/blob/client';
 import Link from 'next/link';
 import { useActionState, useRef, useState, useTransition } from 'react';
 import type { CategoriaRecurso, Recurso } from '@/db/esquema';
+import { useCerrarAlGuardar } from '@/components/ModalEdicion';
 import type { EstadoForm } from '@/lib/formularios';
 import { MAX_BYTES, TIPOS_SUBIDA } from '@/lib/subidas';
 import { guardarRecursoAccion } from './acciones';
 
 export function FormularioRecurso({ categorias, editar }: { categorias: CategoriaRecurso[]; editar?: Recurso }) {
   const [estado, accion, enviando] = useActionState<EstadoForm, FormData>(guardarRecursoAccion, {});
+  useCerrarAlGuardar(!!editar && estado.ok);
   const [, empezar] = useTransition();
   const [errorSubida, setErrorSubida] = useState('');
   const [subiendo, setSubiendo] = useState(false);
@@ -77,14 +79,14 @@ export function FormularioRecurso({ categorias, editar }: { categorias: Categori
         {errorSubida && <small className="error" role="alert">{errorSubida}</small>}
       </label>
       <label className="campo">
-        <span>Pegar enlace{editar ? ' (vacío = conservar el actual)' : ''}</span>
+        <span>Enlace{editar ? ' (vacío = conservar el actual)' : ''}</span>
         <input type="url" name="enlace" maxLength={1000} defaultValue={v?.enlace ?? ''} aria-invalid={!!e.enlace} />
         {e.enlace && <small className="error">{e.enlace}</small>}
       </label>
       {e.form && <p className="error" role="alert">{e.form}</p>}
       {estado.ok && <p className="ok-msg" role="status">Guardado.</p>}
       <div className="sol-acc">
-        {editar && <Link className="btn" href="/panel/recursos">Cancelar</Link>}
+        {editar && <Link className="btn" href="/panel/recursos" scroll={false}>Cancelar</Link>}
         <button className="btn btn-pri" disabled={enviando || subiendo}>{subiendo ? 'Subiendo…' : editar ? 'Guardar cambios' : 'Crear recurso'}</button>
       </div>
     </form>

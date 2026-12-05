@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { asc } from 'drizzle-orm';
 import { AccionFila } from '@/components/AccionFila';
+import { ModalEdicion } from '@/components/ModalEdicion';
 import { db } from '@/db';
 import { categoriasRecurso, recursos } from '@/db/esquema';
 import { leerId, requireAdmin } from '@/lib/admin';
@@ -24,6 +25,7 @@ export default async function PanelRecursos({ searchParams }: PageProps<'/panel/
       {categorias.length ? categorias.map((c) => (
         <section key={c.id}>
           <h3 className="grupo">{c.nombre}</h3>
+          <FormularioCategoria categoria={c} key={c.id} />
           <div className="sol-acc">
             <AccionFila accion={moverCategoriaAccion} campos={{ id: c.id, direccion: 'arriba' }} texto="↑ Categoría" />
             <AccionFila accion={moverCategoriaAccion} campos={{ id: c.id, direccion: 'abajo' }} texto="↓ Categoría" />
@@ -40,17 +42,21 @@ export default async function PanelRecursos({ searchParams }: PageProps<'/panel/
                 <div className="sol-acc">
                   <AccionFila accion={moverRecursoAccion} campos={{ id: r.id, direccion: 'arriba' }} texto="↑ Subir" />
                   <AccionFila accion={moverRecursoAccion} campos={{ id: r.id, direccion: 'abajo' }} texto="↓ Bajar" />
-                  <Link className="btn btn-corto" href={`/panel/recursos?editar=${r.id}`}>Editar</Link>
+                  <Link className="btn btn-corto" href={`/panel/recursos?editar=${r.id}`} scroll={false}>Editar</Link>
                   <AccionFila accion={ocultarRecursoAccion} campos={{ id: r.id, visible: String(!r.visible) }} texto={r.visible ? 'Ocultar' : 'Mostrar'} />
                 </div>
               </li>
             ))}
           </ul>
-          <FormularioCategoria categoria={c} key={c.id} />
         </section>
       )) : <p className="vacio">Todavía no hay categorías.</p>}
       <FormularioCategoria />
-      {categorias.length > 0 && <FormularioRecurso categorias={categorias} editar={editar} />}
+      {categorias.length > 0 && <FormularioRecurso categorias={categorias} />}
+      {editar && (
+        <ModalEdicion key={editar.id} volver="/panel/recursos" titulo={`Editar ${editar.titulo}`}>
+          <FormularioRecurso categorias={categorias} editar={editar} />
+        </ModalEdicion>
+      )}
     </>
   );
 }

@@ -3,11 +3,13 @@
 import Link from 'next/link';
 import { useActionState } from 'react';
 import type { Casa } from '@/db/esquema';
+import { useCerrarAlGuardar } from '@/components/ModalEdicion';
 import type { EstadoForm } from '@/lib/formularios';
 import { guardarCasaAccion } from './acciones';
 
 export function FormularioCasa({ editar }: { editar?: Casa }) {
   const [estado, accion, enviando] = useActionState<EstadoForm, FormData>(guardarCasaAccion, {});
+  useCerrarAlGuardar(!!editar && estado.ok);
   const e = estado.errores ?? {};
   const v = estado.valores;
   const campo = (k: string, etiqueta: string, p: { type?: string; max?: number; area?: boolean; def?: string | number | null; nota?: string } = {}) => (
@@ -42,7 +44,7 @@ export function FormularioCasa({ editar }: { editar?: Casa }) {
       {e.form && <p className="error" role="alert">{e.form}</p>}
       {estado.ok && <p className="ok-msg" role="status">Guardado.</p>}
       <div className="sol-acc">
-        {editar && <Link className="btn" href="/panel/casas">Cancelar</Link>}
+        {editar && <Link className="btn" href="/panel/casas" scroll={false}>Cancelar</Link>}
         <button className="btn btn-pri" disabled={enviando}>{editar ? 'Guardar cambios' : 'Crear casa'}</button>
       </div>
     </form>

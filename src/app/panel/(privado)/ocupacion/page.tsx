@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { AccionFila } from '@/components/AccionFila';
+import { ModalEdicion } from '@/components/ModalEdicion';
 import { requireAdmin, leerId } from '@/lib/admin';
 import { casasSolicitables, centrosActivos, ocupacionPanel } from '@/lib/consultas';
 import { fmtRango } from '@/lib/fechas';
@@ -43,7 +44,7 @@ export default async function Ocupacion({ searchParams }: PageProps<'/panel/ocup
                 {f.editable
                   ? (
                     <div className="sol-acc">
-                      <Link className="btn btn-corto" href={`/panel/ocupacion?casa=${casa.id}&editar=${f.id}`}>Editar</Link>
+                      <Link className="btn btn-corto" href={`/panel/ocupacion?casa=${casa.id}&editar=${f.id}`} scroll={false}>Editar</Link>
                       <AccionFila accion={borrarOcupacionAccion} campos={{ id: f.id }} texto="Borrar" peligro confirmar="¿Borrar esta ocupación?" />
                     </div>
                   )
@@ -53,7 +54,12 @@ export default async function Ocupacion({ searchParams }: PageProps<'/panel/ocup
           </ul>
         )
         : <p className="vacio">No hay fechas ocupadas próximamente.</p>}
-      <FormularioOcupacion key={editar?.id ?? `nueva-${casa.id}`} casas={casas} casaId={casa.id} centros={centros} editar={editar} />
+      <FormularioOcupacion key={`nueva-${casa.id}`} casas={casas} casaId={casa.id} centros={centros} />
+      {editar && (
+        <ModalEdicion key={editar.id} volver={`/panel/ocupacion?casa=${casa.id}`} titulo="Editar ocupación">
+          <FormularioOcupacion casas={casas} casaId={casa.id} centros={centros} editar={editar} />
+        </ModalEdicion>
+      )}
     </>
   );
 }
