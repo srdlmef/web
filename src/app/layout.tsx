@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
-import Link from 'next/link';
 import { Bitter, Source_Sans_3 } from 'next/font/google';
 import { Navegacion } from '@/components/Navegacion';
+import { Pie } from '@/components/Pie';
 import './globals.css';
 
 const head = Bitter({ variable: '--font-head', subsets: ['latin'], weight: ['500', '700', '800'], fallback: ['Georgia', 'serif'] });
@@ -16,7 +16,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body>
         <Navegacion />
         <main>{children}</main>
-        <footer className="pie"><Link href="/panel">Acceso responsable</Link></footer>
+        <Pie />
       </body>
     </html>
   );
