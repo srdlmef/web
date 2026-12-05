@@ -22,6 +22,7 @@ export default async function Ocupacion({ searchParams }: PageProps<'/panel/ocup
   const filas = await ocupacionPanel(casa.id);
   const editarId = leerId(typeof p.editar === 'string' ? p.editar : '');
   const editar = filas.find((f) => f.id === editarId && f.editable);
+  const nuevo = p.nuevo === '1';
 
   return (
     <>
@@ -30,7 +31,10 @@ export default async function Ocupacion({ searchParams }: PageProps<'/panel/ocup
           <Link key={c.id} className="chip" href={`/panel/ocupacion?casa=${c.id}`} aria-current={c.id === casa.id ? 'page' : undefined}>{c.nombre}</Link>
         ))}
       </nav>
-      <h2 className="grupo">{casa.nombre}: próximas fechas</h2>
+      <div className="panel-cab">
+        <h2 className="grupo">{casa.nombre}: próximas fechas</h2>
+        <Link className="btn btn-corto btn-pri" href={`/panel/ocupacion?casa=${casa.id}&nuevo=1`} scroll={false}>Añadir</Link>
+      </div>
       {filas.length
         ? (
           <ul className="sols">
@@ -54,9 +58,8 @@ export default async function Ocupacion({ searchParams }: PageProps<'/panel/ocup
           </ul>
         )
         : <p className="vacio">No hay fechas ocupadas próximamente.</p>}
-      <FormularioOcupacion key={`nueva-${casa.id}`} casas={casas} casaId={casa.id} centros={centros} />
-      {editar && (
-        <ModalEdicion key={editar.id} volver={`/panel/ocupacion?casa=${casa.id}`} titulo="Editar ocupación">
+      {(editar || nuevo) && (
+        <ModalEdicion key={editar?.id ?? 'nueva'} volver={`/panel/ocupacion?casa=${casa.id}`} titulo={editar ? 'Editar ocupación' : 'Añadir ocupación'}>
           <FormularioOcupacion casas={casas} casaId={casa.id} centros={centros} editar={editar} />
         </ModalEdicion>
       )}

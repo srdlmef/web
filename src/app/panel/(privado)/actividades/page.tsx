@@ -15,12 +15,16 @@ export default async function Actividades({ searchParams }: PageProps<'/panel/ac
   const lista = await actividadesPanel();
   const editarId = leerId(typeof p.editar === 'string' ? p.editar : '');
   const editar = lista.find((a) => a.id === editarId);
+  const nuevo = p.nuevo === '1';
   const casas = await casasParaActividad(editar?.casaId);
   const casaDe = (id: number | null) => casas.find((c) => c.id === id);
 
   return (
     <>
-      <h2 className="grupo">Actividades</h2>
+      <div className="panel-cab">
+        <h2 className="grupo">Actividades</h2>
+        <Link className="btn btn-corto btn-pri" href="/panel/actividades?nuevo=1" scroll={false}>Nueva actividad</Link>
+      </div>
       {lista.length
         ? (
           <ul className="sols">
@@ -45,9 +49,8 @@ export default async function Actividades({ searchParams }: PageProps<'/panel/ac
           </ul>
         )
         : <p className="vacio">Todavía no hay actividades.</p>}
-      <FormularioActividad key="nueva" casas={editar ? await casasParaActividad() : casas} />
-      {editar && (
-        <ModalEdicion key={editar.id} volver="/panel/actividades" titulo="Editar actividad">
+      {(editar || nuevo) && (
+        <ModalEdicion key={editar?.id ?? 'nueva'} volver="/panel/actividades" titulo={editar ? 'Editar actividad' : 'Nueva actividad'}>
           <FormularioActividad casas={casas} editar={editar} />
         </ModalEdicion>
       )}

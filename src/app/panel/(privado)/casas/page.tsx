@@ -17,10 +17,14 @@ export default async function PanelCasas({ searchParams }: PageProps<'/panel/cas
   const lista = await db.select().from(casas).orderBy(asc(casas.orden), asc(casas.nombre));
   const editarId = leerId(typeof p.editar === 'string' ? p.editar : '');
   const editar = lista.find((c) => c.id === editarId);
+  const nuevo = p.nuevo === '1';
 
   return (
     <>
-      <h2 className="grupo">Casas</h2>
+      <div className="panel-cab">
+        <h2 className="grupo">Casas</h2>
+        <Link className="btn btn-corto btn-pri" href="/panel/casas?nuevo=1" scroll={false}>Nueva casa</Link>
+      </div>
       {lista.length
         ? (
           <ul className="sols">
@@ -51,7 +55,11 @@ export default async function PanelCasas({ searchParams }: PageProps<'/panel/cas
           </ul>
         )
         : <p className="vacio">Todavía no hay casas.</p>}
-      <FormularioCasa key="nueva" />
+      {nuevo && !editar && (
+        <ModalEdicion key="nueva" volver="/panel/casas" titulo="Nueva casa">
+          <FormularioCasa />
+        </ModalEdicion>
+      )}
       {editar && (
         <ModalEdicion key={editar.id} volver="/panel/casas" titulo={`Editar ${editar.nombre}`}>
           <FormularioCasa editar={editar} />

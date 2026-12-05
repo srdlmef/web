@@ -11,7 +11,7 @@ type Props = { casas: { id: number; nombre: string; solicitable: boolean }[]; ed
 
 export function FormularioActividad({ casas, editar }: Props) {
   const [estado, accion, enviando] = useActionState<EstadoForm, FormData>(guardarActividadAccion, {});
-  useCerrarAlGuardar(!!editar && estado.ok);
+  useCerrarAlGuardar(estado.ok);
   const e = estado.errores ?? {};
   const v = estado.valores;
   const campo = (k: string, etiqueta: string, p: { type?: string; max?: number; area?: boolean; def?: string | null } = {}) => (
@@ -55,7 +55,7 @@ export function FormularioActividad({ casas, editar }: Props) {
       {e.form && <p className="error" role="alert">{e.form}</p>}
       {estado.ok && <p className="ok-msg" role="status">Guardado.</p>}
       <div className="sol-acc">
-        {editar && <Link className="btn" href="/panel/actividades" scroll={false}>Cancelar</Link>}
+        <Link className="btn" href="/panel/actividades" scroll={false}>Cancelar</Link>
         <button className="btn btn-pri" disabled={enviando}>{editar ? 'Guardar cambios' : 'Crear actividad'}</button>
       </div>
     </form>

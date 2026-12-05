@@ -12,7 +12,7 @@ type Props = { casas: { id: number; nombre: string }[]; casaId: number; centros:
 
 export function FormularioOcupacion({ casas, casaId, centros, editar }: Props) {
   const [estado, accion, enviando] = useActionState<EstadoForm, FormData>(guardarOcupacionAccion, {});
-  useCerrarAlGuardar(!!editar && estado.ok);
+  useCerrarAlGuardar(estado.ok);
   const e = estado.errores ?? {};
   const v = estado.valores;
   const tipoInicial = !editar ? '' : (TIPOS as readonly string[]).includes(editar.tipoActividad) ? editar.tipoActividad : 'otro';
@@ -76,7 +76,7 @@ export function FormularioOcupacion({ casas, casaId, centros, editar }: Props) {
       {e.form && <p className="error" role="alert">{e.form}</p>}
       {estado.ok && <p className="ok-msg" role="status">Guardado.</p>}
       <div className="sol-acc">
-        {editar && <Link className="btn" href={`/panel/ocupacion?casa=${casaId}`} scroll={false}>Cancelar</Link>}
+        <Link className="btn" href={`/panel/ocupacion?casa=${casaId}`} scroll={false}>Cancelar</Link>
         <button className="btn btn-pri" disabled={enviando}>{editar ? 'Guardar cambios' : 'Añadir'}</button>
       </div>
     </form>

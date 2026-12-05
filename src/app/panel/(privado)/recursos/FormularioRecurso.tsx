@@ -11,7 +11,7 @@ import { guardarRecursoAccion } from './acciones';
 
 export function FormularioRecurso({ categorias, editar }: { categorias: CategoriaRecurso[]; editar?: Recurso }) {
   const [estado, accion, enviando] = useActionState<EstadoForm, FormData>(guardarRecursoAccion, {});
-  useCerrarAlGuardar(!!editar && estado.ok);
+  useCerrarAlGuardar(estado.ok);
   const [, empezar] = useTransition();
   const [errorSubida, setErrorSubida] = useState('');
   const [subiendo, setSubiendo] = useState(false);
@@ -46,9 +46,9 @@ export function FormularioRecurso({ categorias, editar }: { categorias: Categori
       <h2 className="grupo">{editar ? `Editar ${editar.titulo}` : 'Nuevo recurso'}</h2>
       {editar && <input type="hidden" name="id" value={editar.id} />}
       <label className="campo">
-        <span>Categoría</span>
+        <span>Sección</span>
         <select name="categoriaId" defaultValue={v?.categoriaId ?? editar?.categoriaId ?? ''} aria-invalid={!!e.categoriaId}>
-          <option value="" disabled>Elige una categoría</option>
+          <option value="" disabled>Elige una sección</option>
           {categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
         </select>
         {e.categoriaId && <small className="error">{e.categoriaId}</small>}
@@ -86,7 +86,7 @@ export function FormularioRecurso({ categorias, editar }: { categorias: Categori
       {e.form && <p className="error" role="alert">{e.form}</p>}
       {estado.ok && <p className="ok-msg" role="status">Guardado.</p>}
       <div className="sol-acc">
-        {editar && <Link className="btn" href="/panel/recursos" scroll={false}>Cancelar</Link>}
+        <Link className="btn" href="/panel/recursos" scroll={false}>Cancelar</Link>
         <button className="btn btn-pri" disabled={enviando || subiendo}>{subiendo ? 'Subiendo…' : editar ? 'Guardar cambios' : 'Crear recurso'}</button>
       </div>
     </form>

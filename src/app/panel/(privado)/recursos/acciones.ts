@@ -40,7 +40,7 @@ export async function guardarRecursoAccion(_: EstadoForm, fd: FormData): Promise
   const enlace = texto(fd, 'enlace', 1000);
   const urlSubida = texto(fd, 'urlSubida', 1000);
 
-  if (categoriaId === null || !(await db.select({ id: categoriasRecurso.id }).from(categoriasRecurso).where(eq(categoriasRecurso.id, categoriaId)))[0]) errores.categoriaId = 'Elige una categoría.';
+  if (categoriaId === null || !(await db.select({ id: categoriasRecurso.id }).from(categoriasRecurso).where(eq(categoriasRecurso.id, categoriaId)))[0]) errores.categoriaId = 'Elige una sección.';
   if (!titulo) errores.titulo = 'Escribe el título.';
   if (!(TIPOS as readonly string[]).includes(tipoTexto)) errores.tipo = 'Elige un tipo.';
 
