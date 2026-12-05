@@ -1,7 +1,6 @@
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
 import { NextResponse } from 'next/server';
-import { auth } from '@/auth';
-import { esAdmin } from '@/lib/admin';
+import { emailSesion, esAdmin } from '@/lib/admin';
 import { carpetaDe, MAX_BYTES, TIPOS_SUBIDA } from '@/lib/subidas';
 
 export async function POST(request: Request) {
@@ -11,7 +10,7 @@ export async function POST(request: Request) {
       body,
       request,
       onBeforeGenerateToken: async (pathname) => {
-        if (!esAdmin((await auth())?.user?.email)) throw new Error('No autorizado.');
+        if (!esAdmin(await emailSesion())) throw new Error('No autorizado.');
         return { allowedContentTypes: [...TIPOS_SUBIDA[carpetaDe(pathname)]], maximumSizeInBytes: MAX_BYTES, addRandomSuffix: true };
       },
       onUploadCompleted: async () => {},

@@ -34,3 +34,14 @@ test('destinoPanel solo acepta rutas del panel y si no vuelve a /panel', () => {
     expect(destinoPanel(v)).toBe('/panel');
   }
 });
+
+test('DEV_ADMIN_EMAIL solo vale en desarrollo', async () => {
+  const { emailSesion } = await import('@/lib/admin');
+  vi.stubEnv('DEV_ADMIN_EMAIL', 'srdlmef@gmail.com');
+  vi.stubEnv('NODE_ENV', 'production');
+  expect(await emailSesion()).toBeUndefined();
+  vi.stubEnv('NODE_ENV', 'test');
+  expect(await emailSesion()).toBeUndefined();
+  vi.stubEnv('NODE_ENV', 'development');
+  expect(await emailSesion()).toBe('srdlmef@gmail.com');
+});

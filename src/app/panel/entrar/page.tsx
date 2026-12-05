@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { auth, signIn } from '@/auth';
+import { signIn } from '@/auth';
 import { Pez } from '@/components/Pez';
-import { destinoPanel, esAdmin } from '@/lib/admin';
+import { destinoPanel, emailSesion, esAdmin } from '@/lib/admin';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Entrar · San Rafael MEF', robots: { index: false } };
@@ -15,7 +15,7 @@ async function entrar(fd: FormData) {
 export default async function Entrar({ searchParams }: PageProps<'/panel/entrar'>) {
   const { error, desde } = await searchParams;
   const destino = destinoPanel(desde);
-  if (esAdmin((await auth())?.user?.email)) redirect(destino);
+  if (esAdmin(await emailSesion())) redirect(destino);
   return (
     <div className="login">
       <span className="login-pez"><Pez /></span>

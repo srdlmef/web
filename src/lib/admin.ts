@@ -10,8 +10,13 @@ export function esAdmin(email: string | null | undefined, lista = process.env.AD
 export const destinoPanel = (v: unknown) =>
   typeof v === 'string' && /^\/panel(\/[a-z0-9-]+)*$/.test(v) && !/^\/panel\/entrar(\/|$)/.test(v) ? v : '/panel';
 
+export async function emailSesion(): Promise<string | null | undefined> {
+  if (process.env.NODE_ENV === 'development' && process.env.DEV_ADMIN_EMAIL) return process.env.DEV_ADMIN_EMAIL;
+  return (await auth())?.user?.email;
+}
+
 export async function requireAdmin(desde = '/panel'): Promise<string> {
-  const email = (await auth())?.user?.email;
+  const email = await emailSesion();
   if (!esAdmin(email)) redirect(`/panel/entrar?desde=${encodeURIComponent(desde)}`);
   return email!;
 }
