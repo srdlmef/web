@@ -3,11 +3,13 @@
 import Link from 'next/link';
 import { useActionState } from 'react';
 import type { Casa } from '@/db/esquema';
+import { useCerrarAlGuardar } from '@/components/ModalEdicion';
 import type { EstadoForm } from '@/lib/formularios';
 import { guardarCasaAccion } from './acciones';
 
-export function FormularioCasa({ editar }: { editar?: Casa }) {
+export function FormularioCasa({ editar, children }: { editar?: Casa; children?: React.ReactNode }) {
   const [estado, accion, enviando] = useActionState<EstadoForm, FormData>(guardarCasaAccion, {});
+  useCerrarAlGuardar(estado.ok);
   const e = estado.errores ?? {};
   const v = estado.valores;
   const campo = (k: string, etiqueta: string, p: { type?: string; max?: number; area?: boolean; def?: string | number | null; nota?: string } = {}) => (
@@ -39,10 +41,11 @@ export function FormularioCasa({ editar }: { editar?: Casa }) {
         <small className="nota">Si no, la ficha enlaza a su propia web de reservas.</small>
       </label>
       {campo('urlExterna', 'Web de reservas (si no se solicita aquí)', { type: 'url', max: 500, def: editar?.urlExterna })}
+      {children}
       {e.form && <p className="error" role="alert">{e.form}</p>}
       {estado.ok && <p className="ok-msg" role="status">Guardado.</p>}
       <div className="sol-acc">
-        {editar && <Link className="btn" href="/panel/casas">Cancelar</Link>}
+        <Link className="btn" href="/panel/casas" scroll={false}>Cancelar</Link>
         <button className="btn btn-pri" disabled={enviando}>{editar ? 'Guardar cambios' : 'Crear casa'}</button>
       </div>
     </form>

@@ -13,8 +13,7 @@ export function FormularioFoto({ id }: { id: number }) {
   const [guardando, empezar] = useTransition();
   const entrada = useRef<HTMLInputElement>(null);
 
-  async function subir(e: React.FormEvent) {
-    e.preventDefault();
+  async function subir() {
     const f = entrada.current?.files?.[0];
     if (!f) return setError('Elige una imagen.');
     if (!TIPOS.includes(f.type)) return setError('Sube una imagen JPG, PNG, WebP o AVIF.');
@@ -38,11 +37,11 @@ export function FormularioFoto({ id }: { id: number }) {
   }
 
   return (
-    <form onSubmit={subir} className="campo">
+    <div className="campo">
       <span>Añadir foto</span>
-      <input ref={entrada} type="file" accept={TIPOS.join(',')} required />
+      <input ref={entrada} type="file" accept={TIPOS.join(',')} />
       {error && <small className="error" role="alert">{error}</small>}
-      <button className="btn btn-corto" disabled={subiendo || guardando}>{subiendo ? 'Subiendo…' : 'Subir foto'}</button>
-    </form>
+      <button type="button" className="btn btn-corto" onClick={subir} disabled={subiendo || guardando}>{subiendo ? 'Subiendo…' : 'Subir foto'}</button>
+    </div>
   );
 }

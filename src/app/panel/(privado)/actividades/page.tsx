@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { AccionFila } from '@/components/AccionFila';
+import { ModalEdicion } from '@/components/ModalEdicion';
 import { leerId, requireAdmin } from '@/lib/admin';
 import { actividadesPanel, casasParaActividad } from '@/lib/consultas';
 import { fmtRango } from '@/lib/fechas';
@@ -14,12 +15,16 @@ export default async function Actividades({ searchParams }: PageProps<'/panel/ac
   const lista = await actividadesPanel();
   const editarId = leerId(typeof p.editar === 'string' ? p.editar : '');
   const editar = lista.find((a) => a.id === editarId);
+  const nuevo = p.nuevo === '1';
   const casas = await casasParaActividad(editar?.casaId);
   const casaDe = (id: number | null) => casas.find((c) => c.id === id);
 
   return (
     <>
-      <h2 className="grupo">Actividades</h2>
+      <div className="panel-cab">
+        <h2 className="grupo">Actividades</h2>
+        <Link className="btn btn-corto btn-pri" href="/panel/actividades?nuevo=1" scroll={false}>Nueva actividad</Link>
+      </div>
       {lista.length
         ? (
           <ul className="sols">
@@ -35,7 +40,7 @@ export default async function Actividades({ searchParams }: PageProps<'/panel/ac
                 </div>
                 <p className="sol-det">{a.lugar} · {a.para}</p>
                 <div className="sol-acc">
-                  <Link className="btn btn-corto" href={`/panel/actividades?editar=${a.id}`}>Editar</Link>
+                  <Link className="btn btn-corto" href={`/panel/actividades?editar=${a.id}`} scroll={false}>Editar</Link>
                   <AccionFila accion={ocultarActividadAccion} campos={{ id: a.id, visible: String(!a.visible) }} texto={a.visible ? 'Ocultar' : 'Mostrar'} />
                   <AccionFila accion={borrarActividadAccion} campos={{ id: a.id }} texto="Borrar" peligro confirmar="¿Borrar esta actividad? También se libera su casa." />
                 </div>
@@ -44,7 +49,11 @@ export default async function Actividades({ searchParams }: PageProps<'/panel/ac
           </ul>
         )
         : <p className="vacio">Todavía no hay actividades.</p>}
-      <FormularioActividad key={editar?.id ?? 'nueva'} casas={casas} editar={editar} />
+      {(editar || nuevo) && (
+        <ModalEdicion key={editar?.id ?? 'nueva'} volver="/panel/actividades" titulo={editar ? 'Editar actividad' : 'Nueva actividad'}>
+          <FormularioActividad casas={casas} editar={editar} />
+        </ModalEdicion>
+      )}
     </>
   );
 }
