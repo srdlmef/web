@@ -24,7 +24,7 @@ La web manda los correos desde `srdlmef@gmail.com`. Para ello Gmail necesita una
 
 1. Entra en <https://vercel.com> con srdlmef y pulsa **Add New… → Project**.
 2. Elige el repositorio `srdlmef/web` y pulsa **Import**.
-3. Pulsa **Deploy**. El primer despliegue puede fallar porque aún faltan las variables: no pasa nada, se redespliega en el paso 6. La versión de Node (22) la toma Vercel de `package.json`.
+3. Pulsa **Deploy**. El primer despliegue puede fallar porque aún faltan las variables: no pasa nada, se redespliega en el paso 6. La versión de Node (26) la toma Vercel de `package.json`.
 4. Cuando termine (aunque sea con error), abre el proyecto y anota su dirección, del tipo `https://<proyecto>.vercel.app` (en **Settings → Domains**). Se usa en el paso siguiente y en `APP_URL`.
 
 ## 4. Cliente OAuth de Google (para entrar al panel)
@@ -71,7 +71,7 @@ El recordatorio diario de solicitudes pendientes lo lanza Vercel solo (está en 
 
 ## 7. Crear las tablas (migraciones)
 
-Se hace una sola vez, desde un ordenador con el código y Node 22+ y pnpm (lo hace la persona técnica de la delegación):
+Se hace una sola vez, desde un ordenador con el código y Node 26 y pnpm (lo hace la persona técnica de la delegación):
 
 1. `pnpm i`
 2. `DATABASE_URL="<cadena directa de Neon>" pnpm db:migrate`
