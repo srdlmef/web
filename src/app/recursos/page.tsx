@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { VerImagen } from '@/components/VerImagen';
 import { categoriasRecursos, recursosPublicos, type RecursoPublico } from '@/lib/consultas';
 
 export const dynamic = 'force-dynamic';
@@ -13,7 +14,7 @@ const TIPOS = {
   pdf: { clase: 'pdf', etiqueta: 'PDF', accion: 'Abrir PDF' },
   video: { clase: 'video', etiqueta: 'Vídeo', accion: 'Ver vídeo' },
   web: { clase: 'web', etiqueta: 'Web', accion: 'Abrir web' },
-  imagen: { clase: 'imagen', etiqueta: 'Imagen', accion: 'Ver imagen' },
+  imagen: { clase: 'imagen', etiqueta: 'Imagen', accion: '' },
 } as const;
 
 const esHttp = (u: string) => /^https?:\/\//i.test(u);
@@ -27,7 +28,8 @@ function Fila({ r }: { r: RecursoPublico }) {
         <span>{t.etiqueta}</span>
       </span>
       <span className="rec-cuerpo"><span className="rec-tit">{r.titulo}</span>{r.descripcion && <span className="rec-desc">{r.descripcion}</span>}</span>
-      {esHttp(r.url) && <a className="rec-acc" href={r.url} target="_blank" rel="noopener noreferrer">{t.accion}<span className="sr-only"> (se abre en otra pestaña): {r.titulo}</span></a>}
+      {r.tipo === 'imagen' && esHttp(r.url) && <VerImagen url={r.url} titulo={r.titulo} />}
+      {r.tipo !== 'imagen' && esHttp(r.url) && <a className="rec-acc" href={r.url} target="_blank" rel="noopener noreferrer">{t.accion}<span className="sr-only"> (se abre en otra pestaña): {r.titulo}</span></a>}
     </li>
   );
 }
