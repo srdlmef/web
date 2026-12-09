@@ -365,3 +365,4 @@ a.ptab { display: inline-flex; align-items: center; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .pend { animation-duration: 2s; } }
 .tabbar a { position: relative; }
 .tabbar .pend { position: absolute; top: 6px; left: calc(50% + 12px); margin: 0; width: 12px; height: 12px; }
+body:has(.cargando) .pie { display: none; }
