@@ -1,3 +1,4 @@
+import { Pendiente } from '@/components/Pendiente';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { VerImagen } from '@/components/VerImagen';
@@ -64,9 +65,9 @@ export default async function Recursos({ searchParams }: PageProps<'/recursos'>)
         </label>
       </form>
       <nav className="chips" aria-label="Categoría">
-        <Link className="chip" href={href(0)} aria-current={cat ? undefined : 'page'}>Todo</Link>
+        <Link className="chip" href={href(0)} aria-current={cat ? undefined : 'page'}>Todo<Pendiente /></Link>
         {categorias.map((c) => (
-          <Link key={c.id} className="chip" href={href(c.id)} aria-current={cat === c.id ? 'page' : undefined}>{c.nombre}</Link>
+          <Link key={c.id} className="chip" href={href(c.id)} aria-current={cat === c.id ? 'page' : undefined}>{c.nombre}<Pendiente /></Link>
         ))}
       </nav>
       {grupos.length
