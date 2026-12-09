@@ -5,7 +5,7 @@ import { Pez } from '@/components/Pez';
 import { destinoPanel, emailAdmin } from '@/lib/admin';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Entrar · San Rafael MEF', robots: { index: false } };
+export const metadata: Metadata = { title: 'Entrar', robots: { index: false } };
 
 async function entrar(fd: FormData) {
   'use server';

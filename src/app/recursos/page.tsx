@@ -1,7 +1,9 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { VerImagen } from '@/components/VerImagen';
 import { categoriasRecursos, recursosPublicos, type RecursoPublico } from '@/lib/consultas';
 
+export const metadata: Metadata = { title: 'Recursos' };
 export const dynamic = 'force-dynamic';
 
 const ICONOS = {

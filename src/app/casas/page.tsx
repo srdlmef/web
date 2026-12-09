@@ -1,9 +1,11 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Chip } from '@/components/Chip';
 import { buscarCasas, zonas, type CasaPublica } from '@/lib/consultas';
 import { leerFiltrosCasas, PLAZAS_OPCIONES } from '@/lib/filtros-casas';
 import { fmtRango, hoyMadrid } from '@/lib/fechas';
 
+export const metadata: Metadata = { title: 'Casas' };
 export const dynamic = 'force-dynamic';
 
 function Tarjeta({ c }: { c: CasaPublica }) {

@@ -1,8 +1,10 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Pez } from '@/components/Pez';
 import { solicitudEnviada } from '@/lib/consultas';
 import { fmtLargo, fmtRango } from '@/lib/fechas';
 
+export const metadata: Metadata = { title: 'Solicitud enviada' };
 export const dynamic = 'force-dynamic';
 
 export default async function SolicitudEnviada({ searchParams }: PageProps<'/solicitud-enviada'>) {

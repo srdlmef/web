@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Chip } from '@/components/Chip';
@@ -8,6 +9,11 @@ import { diasEntre, fmtMes, fmtRango, hoyMadrid, mesSiguiente } from '@/lib/fech
 export const dynamic = 'force-dynamic';
 
 const MES = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+export async function generateMetadata({ params }: PageProps<'/casas/[slug]'>): Promise<Metadata> {
+  const c = await casaPorSlug((await params).slug);
+  return { title: c?.nombre };
+}
 
 export default async function Casa({ params, searchParams }: PageProps<'/casas/[slug]'>) {
   const [{ slug }, q] = await Promise.all([params, searchParams]);
