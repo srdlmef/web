@@ -88,7 +88,6 @@ legend { font-family: var(--font-head); font-weight: 700; font-size: 18px; paddi
 .tag-dlg { background: var(--dlg-bg); color: var(--dlg-ink); }
 .linea { display: inline-grid; place-items: center; min-width: 30px; height: 22px; padding: 0 5px; border-radius: 5px; background: var(--c); color: #fff;
   font: 700 12px/1 var(--font-head); letter-spacing: .02em; vertical-align: -5px; }
-.linea-sr { background: var(--ink); color: var(--bg); }
 
 /* calendario */
 .mes-tit { font-size: 15px; text-transform: capitalize; color: var(--muted); font-weight: 600; margin: 22px 0 6px; }
@@ -271,6 +270,7 @@ button.rec-acc { background: none; border: 0; padding: 0; font: inherit; font-we
 .sello-fecha b { font: 800 17px/1 var(--font-head); letter-spacing: -0.02em; }
 .sello-fecha i { font-style: normal; font-size: 13px; font-weight: 600; margin-top: 3px; }
 .sello-fecha.is-pend { border: 2px dashed var(--stamp-red); color: var(--stamp-red); }
+.ev-sin-casa { align-items: center; }
 .sello-fecha.is-dlg { background: var(--accent); color: #fff; border-color: var(--accent); }
 .mes-tit { font-family: var(--font-head); font-size: 18px; color: var(--ink); text-transform: none; margin-top: 26px; }
 .mes-tit::first-letter { text-transform: uppercase; }
