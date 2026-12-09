@@ -14,6 +14,7 @@
     "importar": "tsx --env-file=.env.local scripts/importar.ts"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "@vercel/blob": "^2.9.0",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.0",
