@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { casaPorSlug, centrosActivos, estadoDias } from '@/lib/consultas';
@@ -5,6 +6,11 @@ import { hoyMadrid } from '@/lib/fechas';
 import { FormularioSolicitud } from './FormularioSolicitud';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({ params }: PageProps<'/casas/[slug]/solicitar'>): Promise<Metadata> {
+  const c = await casaPorSlug((await params).slug);
+  return { title: c && `Solicitar ${c.nombre}` };
+}
 
 export default async function Solicitar({ params }: PageProps<'/casas/[slug]/solicitar'>) {
   const { slug } = await params;
