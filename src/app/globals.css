@@ -105,9 +105,12 @@ legend { font-family: var(--font-head); font-weight: 700; font-size: 18px; paddi
 .filtros .campo { margin-bottom: 10px; }
 .filtros .campo > span { font-size: 14px; }
 .filtros .campo { min-width: 0; }
-.filtros .campo input, .filtros .campo select { min-width: 0; padding: 10px 8px; font-size: 15px; }
-.filtros .campo select { padding-right: 32px; background-position: right 8px center; background-size: 18px; }
-.filtros .campo input::-webkit-calendar-picker-indicator { background-size: 18px; margin: 0; }
+.filtros .campo input, .filtros .campo select { min-width: 0; }
+@media (max-width: 400px) {
+  .filtros .campo input, .filtros .campo select { padding: 10px 8px; font-size: 15px; }
+  .filtros .campo select { padding-right: 32px; background-position: right 8px center; background-size: 18px; }
+  .filtros .campo input::-webkit-calendar-picker-indicator { background-size: 18px; margin: 0; }
+}
 .resumen { margin: 12px 0 0; font-weight: 500; }
 .casas { display: grid; gap: 12px; }
 .casa-link { display: grid; gap: 4px; padding: 16px; border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--line); text-decoration: none; transition: border-color .15s ease-out; }
