@@ -2,13 +2,15 @@
 
 import Link from 'next/link';
 import { useActionState, useEffect } from 'react';
+import { conAviso, useAvisar } from '@/components/Avisos';
 import { useCerrarAlGuardar } from '@/components/ModalEdicion';
 import type { CategoriaRecurso } from '@/db/esquema';
 import type { EstadoForm } from '@/lib/formularios';
 import { guardarCategoriaAccion } from './acciones';
 
 export function FormularioCategoria({ categoria, alTerminar }: { categoria?: CategoriaRecurso; alTerminar?: () => void }) {
-  const [estado, accion, enviando] = useActionState<EstadoForm, FormData>(guardarCategoriaAccion, {});
+  const avisar = useAvisar();
+  const [estado, accion, enviando] = useActionState<EstadoForm, FormData>(conAviso(avisar, guardarCategoriaAccion, categoria ? 'Sección renombrada' : 'Sección creada'), {});
   useCerrarAlGuardar(estado.ok);
   useEffect(() => { if (estado.ok) alTerminar?.(); }, [estado, alTerminar]);
   const e = estado.errores ?? {};
@@ -21,8 +23,8 @@ export function FormularioCategoria({ categoria, alTerminar }: { categoria?: Cat
         <input key={estado.valores?.nombre} name="nombre" maxLength={100} autoFocus defaultValue={estado.valores?.nombre ?? categoria?.nombre ?? ''} aria-invalid={!!e.nombre} />
         {e.nombre && <small className="error" role="alert">{e.nombre}</small>}
       </label>
-      {e.form && <p className="error" role="alert">{e.form}</p>}
       <div className="sol-acc">
+        {e.form && <p className="error" role="alert">{e.form}</p>}
         {categoria
           ? <button type="button" className="btn btn-corto" onClick={alTerminar}>Cancelar</button>
           : <Link className="btn" href="/panel/recursos" scroll={false}>Cancelar</Link>}

@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, expect, test, vi } from 'vitest';
-import { eq } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
 import { db, pool } from '@/db';
 import { actividades, casas, centros, reservas } from '@/db/esquema';
 import { crearCasa, limpiarBD, reservaBase } from '../helpers/bd';
@@ -157,4 +157,16 @@ test('actividad enlazada a una casa oculta conserva la casa al editar', async ()
   expect((await db.select().from(actividades))[0].casaId).toBe(casa.id);
   const otra = await act.guardarActividadAccion({}, fd({ ...base, casaId: String(casa.id) }));
   expect(otra.errores?.casaId).toBeTruthy();
+});
+
+test('mover casas cambia el orden y las nuevas van al final', async () => {
+  const a = await crearCasa({ nombre: 'A', slug: 'a', codigo: 'AA' });
+  const b = await crearCasa({ nombre: 'B', slug: 'b', codigo: 'BB' });
+  const nombres = async () => (await db.select().from(casas).orderBy(asc(casas.orden), asc(casas.nombre))).map((c) => c.nombre);
+  await ca.moverCasaAccion(fd({ id: String(b.id), direccion: 'arriba' }));
+  expect(await nombres()).toEqual(['B', 'A']);
+  await ca.guardarCasaAccion({}, fd({ ...CASA, nombre: 'Nueva' }));
+  expect(await nombres()).toEqual(['B', 'A', 'Nueva']);
+  await ca.moverCasaAccion(fd({ id: String(a.id), direccion: 'abajo' }));
+  expect(await nombres()).toEqual(['B', 'Nueva', 'A']);
 });

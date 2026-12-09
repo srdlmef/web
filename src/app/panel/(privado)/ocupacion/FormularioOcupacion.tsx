@@ -1,22 +1,26 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState, useState } from 'react';
+import { useActionState, useRef, useState } from 'react';
 import type { OcupacionPanel } from '@/lib/consultas';
-import { TIPOS } from '@/lib/fechas';
+import { hoyMadrid, TIPOS } from '@/lib/fechas';
+import { conAviso, useAvisar } from '@/components/Avisos';
 import { useCerrarAlGuardar } from '@/components/ModalEdicion';
 import type { EstadoForm } from '@/lib/formularios';
 import { guardarOcupacionAccion } from './acciones';
 
-type Props = { casas: { id: number; nombre: string }[]; casaId: number; centros: { id: number; nombre: string }[]; editar?: OcupacionPanel };
+type Props = { casas: { id: number; nombre: string }[]; casaId?: number; centros: { id: number; nombre: string }[]; editar?: OcupacionPanel };
 
 export function FormularioOcupacion({ casas, casaId, centros, editar }: Props) {
-  const [estado, accion, enviando] = useActionState<EstadoForm, FormData>(guardarOcupacionAccion, {});
+  const avisar = useAvisar();
+  const [estado, accion, enviando] = useActionState<EstadoForm, FormData>(conAviso(avisar, guardarOcupacionAccion, editar ? 'Ocupación guardada' : 'Ocupación creada'), {});
   useCerrarAlGuardar(estado.ok);
   const e = estado.errores ?? {};
   const v = estado.valores;
   const tipoInicial = !editar ? '' : (TIPOS as readonly string[]).includes(editar.tipoActividad) ? editar.tipoActividad : 'otro';
   const centroInicial = !editar ? '' : editar.centroId ? String(editar.centroId) : 'otro';
+  const dialogo = useRef<HTMLDialogElement>(null);
+  const avisable = editar?.origen === 'web';
   const [tipo, setTipo] = useState(tipoInicial);
   const [centro, setCentro] = useState(centroInicial);
 
@@ -26,19 +30,20 @@ export function FormularioOcupacion({ casas, casaId, centros, editar }: Props) {
       {editar && <input type="hidden" name="id" value={editar.id} />}
       <label className="campo">
         <span>Casa</span>
-        <select key={v?.casaId} name="casaId" defaultValue={v?.casaId ?? casaId} aria-invalid={!!e.casaId}>
+        <select key={v?.casaId} name="casaId" defaultValue={v?.casaId ?? editar?.casaId ?? casaId ?? ''} aria-invalid={!!e.casaId}>
+          <option value="">Elige…</option>
           {casas.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
         </select>
         {e.casaId && <small className="error">{e.casaId}</small>}
       </label>
       <label className="campo">
         <span>Desde</span>
-        <input type="date" name="desde" defaultValue={v?.desde ?? editar?.desde} aria-invalid={!!e.desde} />
+        <input type="date" name="desde" min={editar ? undefined : hoyMadrid()} defaultValue={v?.desde ?? editar?.desde} aria-invalid={!!e.desde} />
         {e.desde && <small className="error">{e.desde}</small>}
       </label>
       <label className="campo">
         <span>Hasta (incluido)</span>
-        <input type="date" name="hasta" defaultValue={v?.hasta ?? editar?.hasta} aria-invalid={!!e.hasta} />
+        <input type="date" name="hasta" min={hoyMadrid()} defaultValue={v?.hasta ?? editar?.hasta} aria-invalid={!!e.hasta} />
         {e.hasta && <small className="error">{e.hasta}</small>}
       </label>
       <label className="campo">
@@ -73,12 +78,27 @@ export function FormularioOcupacion({ casas, casaId, centros, editar }: Props) {
           {e.centroOtro && <small className="error">{e.centroOtro}</small>}
         </label>
       )}
-      {e.form && <p className="error" role="alert">{e.form}</p>}
-      {estado.ok && <p className="ok-msg" role="status">Guardado.</p>}
       <div className="sol-acc">
-        <Link className="btn" href={`/panel/ocupacion?casa=${casaId}`} scroll={false}>Cancelar</Link>
-        <button className="btn btn-pri" disabled={enviando}>{editar ? 'Guardar cambios' : 'Añadir'}</button>
+        {e.form && <p className="error" role="alert">{e.form}</p>}
+        <Link className="btn" href={casaId ? `/panel/ocupacion?casa=${casaId}` : '/panel/ocupacion'} scroll={false}>Cancelar</Link>
+        {avisable
+          ? <button type="button" className="btn btn-pri" disabled={enviando} onClick={() => dialogo.current?.showModal()}>Guardar cambios</button>
+          : <button className="btn btn-pri" disabled={enviando}>{editar ? 'Guardar cambios' : 'Añadir'}</button>}
       </div>
+      {avisable && (
+        <dialog ref={dialogo} className="modal modal-confirmar" aria-label="Avisar por correo">
+          <h2 className="grupo">¿Avisar por correo?</h2>
+          <p>
+            Esta ocupación viene de una solicitud web de {editar.contactoNombre || 'una persona'}
+            {editar.contactoEmail ? ` (${editar.contactoEmail})` : ''}. ¿Quieres avisarle por correo de los cambios?
+          </p>
+          <div className="sol-acc">
+            <button type="button" className="btn btn-corto" onClick={() => dialogo.current?.close()}>Cancelar</button>
+            <button type="submit" name="avisar" value="0" className="btn btn-corto" onClick={() => dialogo.current?.close()}>Guardar sin avisar</button>
+            <button type="submit" name="avisar" value="1" className="btn btn-corto btn-pri" onClick={() => dialogo.current?.close()}>Guardar y avisar</button>
+          </div>
+        </dialog>
+      )}
     </form>
   );
 }

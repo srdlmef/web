@@ -5,6 +5,7 @@ import { and, eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { actividades, casas } from '@/db/esquema';
 import { leerId, requireAdmin } from '@/lib/admin';
+import { hoyMadrid } from '@/lib/fechas';
 import { enlaceValido, leerFechas, mensajeChoque, texto, valoresDe, type EstadoForm } from '@/lib/formularios';
 import { borrarActividad, guardarActividad, ocultarActividad } from '@/lib/reservas';
 
@@ -33,6 +34,9 @@ export async function guardarActividadAccion(_: EstadoForm, fd: FormData): Promi
   if (organiza !== 'delegacion' && organiza !== 'otro') errores.organiza = 'Elige quién organiza.';
   if (enlace && !enlaceValido(enlace)) errores.enlace = 'Escribe un enlace completo, con https://.';
   const { desde, hasta } = leerFechas(fd, errores);
+  const hoy = hoyMadrid();
+  if (id === undefined && !errores.desde && desde < hoy) errores.desde = 'La fecha de inicio no puede ser anterior a hoy.';
+  if (id !== undefined && !errores.hasta && hasta < hoy) errores.hasta = 'La fecha de fin no puede ser anterior a hoy.';
 
   const casaTexto = texto(fd, 'casaId', 12);
   let casaId: number | null = null;

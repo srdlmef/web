@@ -234,21 +234,22 @@ export async function casasSolicitables(): Promise<{ id: number; nombre: string 
 }
 
 export type OcupacionPanel = {
-  id: number; desde: string; hasta: string; tipoActividad: string; centro: string; centroId: number | null; centroOtro: string | null;
+  id: number; casaId: number; casa: string; contactoNombre: string | null; contactoEmail: string | null; desde: string; hasta: string; tipoActividad: string; centro: string; centroId: number | null; centroOtro: string | null;
   estado: EstadoReserva; origen: 'web' | 'panel' | 'actividad'; editable: boolean;
 };
 
-export async function ocupacionPanel(casaId: number): Promise<OcupacionPanel[]> {
+export async function ocupacionPanel(casaId?: number): Promise<OcupacionPanel[]> {
   const rs = await db
     .select({
-      id: reservas.id, desde: reservas.desde, hasta: reservas.hasta, tipoActividad: reservas.tipoActividad, centro: centros.nombre,
+      id: reservas.id, casaId: reservas.casaId, casa: casas.nombre, contactoNombre: reservas.contactoNombre, contactoEmail: reservas.contactoEmail, desde: reservas.desde, hasta: reservas.hasta, tipoActividad: reservas.tipoActividad, centro: centros.nombre,
       centroId: reservas.centroId, centroOtro: reservas.centroOtro, estado: reservas.estado, origen: reservas.origen,
     })
     .from(reservas)
+    .innerJoin(casas, eq(casas.id, reservas.casaId))
     .leftJoin(centros, eq(centros.id, reservas.centroId))
-    .where(and(eq(reservas.casaId, casaId), activa, gte(reservas.hasta, hoyMadrid())))
+    .where(and(casaId ? eq(reservas.casaId, casaId) : eq(casas.solicitable, true), activa, gte(reservas.hasta, hoyMadrid())))
     .orderBy(asc(reservas.desde), asc(reservas.id));
-  return rs.map(({ centro, ...r }) => ({ ...r, centro: centro ?? r.centroOtro ?? '', editable: r.origen === 'panel' }));
+  return rs.map(({ centro, ...r }) => ({ ...r, centro: centro ?? r.centroOtro ?? '', editable: r.origen !== 'actividad' }));
 }
 
 export async function actividadesPanel() {

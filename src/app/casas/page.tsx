@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Chip } from '@/components/Chip';
 import { buscarCasas, zonas, type CasaPublica } from '@/lib/consultas';
-import { leerFiltrosCasas } from '@/lib/filtros-casas';
+import { leerFiltrosCasas, PLAZAS_OPCIONES } from '@/lib/filtros-casas';
 import { fmtRango, hoyMadrid } from '@/lib/fechas';
 
 export const dynamic = 'force-dynamic';
@@ -42,7 +42,8 @@ export default async function Casas({ searchParams }: PageProps<'/casas'>) {
         </label>
         <label className="campo"><span>Plazas</span>
           <select name="plazas" defaultValue={String(plazas)}>
-            <option value="0">Cualquiera</option><option value="25">25 o más</option><option value="40">40 o más</option>
+            <option value="0">Cualquiera</option>
+            {PLAZAS_OPCIONES.map((n) => <option key={n} value={n}>{n} o más</option>)}
           </select>
         </label>
         <label className="campo"><span>Libre desde</span><input type="date" name="desde" min={hoy} defaultValue={desde} /></label>

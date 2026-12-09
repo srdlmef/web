@@ -4,7 +4,7 @@ import { db } from '@/db';
 import { casas, centros, reservas, type EstadoReserva } from '@/db/esquema';
 import { fmtLargo, fmtRango } from '@/lib/fechas';
 
-export type EventoCorreo = 'recibida' | 'aprobada' | 'denegada' | 'cancelada';
+export type EventoCorreo = 'recibida' | 'aprobada' | 'denegada' | 'cancelada' | 'modificada';
 export type DatosCorreo = {
   id: number; casa: string; desde: string; hasta: string; tipoActividad: string; centro: string;
   contactoNombre: string; contactoEmail: string; motivo: string | null;
@@ -45,6 +45,8 @@ export function plantillas(evento: EventoCorreo, d: DatosCorreo, appUrl: string,
       return [{ to: a, subject: `Solicitud aprobada: ${rango}`, text: `${hola}Tu solicitud ha sido aprobada.\n\n${detalle(d)}${firma}` }];
     case 'denegada':
       return [{ to: a, subject: `Solicitud denegada: ${rango}`, text: `${hola}Lamentamos comunicarte que tu solicitud ha sido denegada.\n\n${detalle(d)}${firma}` }];
+    case 'modificada':
+      return [{ to: a, subject: `Tu solicitud ha sido modificada: ${rango}`, text: `${hola}Hemos modificado los datos de tu solicitud. Estos son los datos actuales:\n\n${detalle(d)}${firma}` }];
     case 'cancelada':
       return [{ to: a, subject: `Reserva cancelada: ${rango}`, text: `${hola}Tu reserva ha sido cancelada.\n\n${detalle(d)}${firma}` }];
   }

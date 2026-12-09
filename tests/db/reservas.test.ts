@@ -1,12 +1,12 @@
 import { beforeEach, afterAll, expect, test } from 'vitest';
-import { pool } from '@/db';
-import type { Casa } from '@/db/esquema';
+import { db, pool } from '@/db';
+import { reservas, type Casa } from '@/db/esquema';
 import { buzonFalso } from '@/lib/correo';
 import type { SolicitudValida } from '@/lib/validacion';
 import {
   aceptar, cancelar, crearSolicitud, denegar, guardarOcupacion, borrarOcupacion, reenviar,
 } from '@/lib/reservas';
-import { crearCasa, crearReservaPendiente, leerReserva, limpiarBD } from '../helpers/bd';
+import { crearCasa, crearReservaPendiente, leerReserva, limpiarBD, reservaBase } from '../helpers/bd';
 
 beforeEach(async () => { await limpiarBD(); buzonFalso.length = 0; });
 afterAll(() => pool.end());
@@ -118,14 +118,17 @@ test('guardarOcupacion solapada con una pendiente → choque con su tipo', async
   expect(r).toMatchObject({ ok: false, error: 'choque', choque: { texto: 'Jornadas de reflexión', estado: 'pendiente' } });
 });
 
-test('guardarOcupacion y borrarOcupacion no tocan reservas que no son de panel', async () => {
+test('guardarOcupacion edita panel y web pero no actividad; borrarOcupacion solo panel', async () => {
   const c = await crearCasa();
   const web = await crearReservaPendiente({ casaId: c.id });
-  expect(await guardarOcupacion({ id: web, casaId: c.id, desde: '2027-06-01', hasta: '2027-06-02', tipoActividad: 'X' }))
+  const [act] = await db.insert(reservas).values({ ...reservaBase(c, '2027-07-01', '2027-07-02', 'aprobada'), origen: 'actividad' }).returning();
+  expect(await guardarOcupacion({ id: act.id, casaId: c.id, desde: '2027-06-01', hasta: '2027-06-02', tipoActividad: 'X' }))
     .toEqual({ ok: false, error: 'estado' });
+  expect(await guardarOcupacion({ id: web, casaId: c.id, desde: '2027-06-01', hasta: '2027-06-02', tipoActividad: 'X' }))
+    .toEqual({ ok: true, id: web });
   expect(await borrarOcupacion(web)).toEqual({ ok: false, error: 'estado' });
   expect(await borrarOcupacion(9999)).toEqual({ ok: false, error: 'no-existe' });
-  expect((await leerReserva(web)).desde).toBe('2027-02-01');
+  expect((await leerReserva(web)).desde).toBe('2027-06-01');
 });
 
 test('borrarOcupacion borra una de panel', async () => {
