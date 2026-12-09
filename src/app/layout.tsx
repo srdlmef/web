@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Bitter, Source_Sans_3 } from 'next/font/google';
 import { Navegacion } from '@/components/Navegacion';
 import { Pie } from '@/components/Pie';
+import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
 
 const head = Bitter({ variable: '--font-head', subsets: ['latin'], weight: ['500', '700', '800'], fallback: ['Georgia', 'serif'] });
@@ -17,6 +18,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <Navegacion />
         <main>{children}</main>
         <Pie />
+        <Analytics />
       </body>
     </html>
   );
