@@ -2,6 +2,7 @@
 
 import { upload } from '@vercel/blob/client';
 import { useRef, useState, useTransition } from 'react';
+import { useAvisar } from '@/components/Avisos';
 import { guardarFotoCasaAccion } from './acciones';
 
 const TIPOS = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
@@ -11,11 +12,12 @@ export function FormularioFoto({ id }: { id: number }) {
   const [error, setError] = useState('');
   const [subiendo, setSubiendo] = useState(false);
   const [guardando, empezar] = useTransition();
+  const avisar = useAvisar();
   const entrada = useRef<HTMLInputElement>(null);
 
   async function subir() {
     const f = entrada.current?.files?.[0];
-    if (!f) return setError('Elige una imagen.');
+    if (!f) return;
     if (!TIPOS.includes(f.type)) return setError('Sube una imagen JPG, PNG, WebP o AVIF.');
     if (f.size > MAX) return setError('La imagen no puede superar los 10 MB.');
     setError('');
@@ -28,6 +30,7 @@ export function FormularioFoto({ id }: { id: number }) {
       empezar(async () => {
         const r = await guardarFotoCasaAccion(fd);
         if (entrada.current && r.ok) entrada.current.value = '';
+        if (r.ok) avisar('Foto añadida');
         setError(r.errores?.foto ?? r.errores?.form ?? '');
       });
     } catch {
@@ -39,9 +42,9 @@ export function FormularioFoto({ id }: { id: number }) {
   return (
     <div className="campo">
       <span>Añadir foto</span>
-      <input ref={entrada} type="file" accept={TIPOS.join(',')} />
+      <input ref={entrada} type="file" accept={TIPOS.join(',')} onChange={subir} disabled={subiendo || guardando} />
+      {(subiendo || guardando) && <small className="nota" role="status">Subiendo…</small>}
       {error && <small className="error" role="alert">{error}</small>}
-      <button type="button" className="btn btn-corto" onClick={subir} disabled={subiendo || guardando}>{subiendo ? 'Subiendo…' : 'Subir foto'}</button>
     </div>
   );
 }

@@ -6,25 +6,16 @@ import { db } from '@/db';
 import { categoriasRecurso, recursos } from '@/db/esquema';
 import { leerId, requireAdmin } from '@/lib/admin';
 import { enlaceValido, texto, valoresDe, type EstadoForm } from '@/lib/formularios';
+import { del } from '@vercel/blob';
+import { direccionDe, intercambiar } from '@/lib/orden';
 import { esUrlBlob } from '@/lib/subidas';
 
 const DESDE = '/panel/recursos';
 const TIPOS = ['pdf', 'video', 'web', 'imagen'] as const;
 
+const FALTA = { web: 'Pega el enlace de la web.', video: 'Pega el enlace del vídeo.', pdf: 'Sube un PDF.', imagen: 'Sube una imagen.' };
+
 const revalidar = () => { for (const r of [DESDE, '/recursos']) revalidatePath(r); };
-
-const direccionDe = (fd: FormData) => {
-  const d = fd.get('direccion');
-  return d === 'arriba' || d === 'abajo' ? d : null;
-};
-
-async function intercambiar(ids: number[], id: number, direccion: 'arriba' | 'abajo', actualizar: (id: number, orden: number) => Promise<unknown>) {
-  const i = ids.indexOf(id);
-  const j = direccion === 'arriba' ? i - 1 : i + 1;
-  if (i < 0 || j < 0 || j >= ids.length) return;
-  [ids[i], ids[j]] = [ids[j], ids[i]];
-  for (const [orden, x] of ids.entries()) await actualizar(x, orden);
-}
 
 export async function guardarRecursoAccion(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
   await requireAdmin(DESDE);
@@ -51,7 +42,7 @@ export async function guardarRecursoAccion(_: EstadoForm, fd: FormData): Promise
   } else if (enlace) {
     if (enlaceValido(enlace)) url = enlace; else errores.enlace = 'Escribe un enlace completo, con https://.';
   } else if (id === undefined) {
-    errores.enlace = 'Sube un PDF o una imagen, o pega un enlace.';
+    if (!errores.tipo) errores.enlace = FALTA[tipoTexto as (typeof TIPOS)[number]];
   }
 
   if (Object.keys(errores).length) return { errores, valores: valoresDe(fd) };
@@ -60,8 +51,10 @@ export async function guardarRecursoAccion(_: EstadoForm, fd: FormData): Promise
     const [{ m }] = await db.select({ m: sql<number>`coalesce(max(${recursos.orden}), -1)::int` }).from(recursos).where(eq(recursos.categoriaId, categoriaId!));
     await db.insert(recursos).values({ ...datos, url, orden: m + 1 });
   } else {
+    const [anterior] = await db.select({ url: recursos.url }).from(recursos).where(eq(recursos.id, id));
     const [r] = await db.update(recursos).set(datos).where(eq(recursos.id, id)).returning({ id: recursos.id });
     if (!r) return { errores: { form: 'Este recurso ya no existe.' }, valores: valoresDe(fd) };
+    if (anterior && url && url !== anterior.url && esUrlBlob(anterior.url, 'recursos')) await del(anterior.url).catch(() => {});
   }
   revalidar();
   return { ok: true };
@@ -83,10 +76,11 @@ export async function moverRecursoAccion(fd: FormData): Promise<EstadoForm> {
   return movido ? { ok: true } : { errores: { form: 'Este recurso ya no existe.' } };
 }
 
-export async function ocultarRecursoAccion(fd: FormData): Promise<EstadoForm> {
+export async function borrarRecursoAccion(fd: FormData): Promise<EstadoForm> {
   await requireAdmin(DESDE);
   const id = leerId(fd.get('id'));
-  const [r] = id === null ? [] : await db.update(recursos).set({ visible: fd.get('visible') === 'true' }).where(eq(recursos.id, id)).returning({ id: recursos.id });
+  const [r] = id === null ? [] : await db.delete(recursos).where(eq(recursos.id, id)).returning({ url: recursos.url });
+  if (r && esUrlBlob(r.url, 'recursos')) await del(r.url).catch(() => {});
   revalidar();
   return r ? { ok: true } : { errores: { form: 'Este recurso ya no existe.' } };
 }

@@ -7,10 +7,13 @@ import { crearRecurso, limpiarBD } from '../helpers/bd';
 const sesion = vi.hoisted(() => ({ actual: null as null | { user?: { email?: string | null } } }));
 vi.mock('@/auth', () => ({ auth: async () => sesion.actual }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+const del = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock('@vercel/blob', () => ({ del }));
 
 const a = await import('@/app/panel/(privado)/recursos/acciones');
 
 beforeEach(async () => {
+  del.mockClear();
   await limpiarBD();
   sesion.actual = { user: { email: 'srdlmef@gmail.com' } };
 });
@@ -30,7 +33,7 @@ test('sin sesión ninguna acción escribe', async () => {
   sesion.actual = null;
   await expect(a.guardarRecursoAccion({}, fd({ categoriaId: String(categoria.id), titulo: 'X', enlace: 'https://x.org' }))).rejects.toEqual(redirigeAEntrar);
   await expect(a.moverRecursoAccion(fd({ id: String(recurso.id), direccion: 'abajo' }))).rejects.toEqual(redirigeAEntrar);
-  await expect(a.ocultarRecursoAccion(fd({ id: String(recurso.id), visible: 'false' }))).rejects.toEqual(redirigeAEntrar);
+  await expect(a.borrarRecursoAccion(fd({ id: String(recurso.id) }))).rejects.toEqual(redirigeAEntrar);
   await expect(a.guardarCategoriaAccion({}, fd({ nombre: 'N' }))).rejects.toEqual(redirigeAEntrar);
   await expect(a.moverCategoriaAccion(fd({ id: String(categoria.id), direccion: 'abajo' }))).rejects.toEqual(redirigeAEntrar);
   expect(await db.select().from(recursos)).toHaveLength(1);
@@ -101,12 +104,25 @@ test('mover solo afecta a la misma categoría', async () => {
   expect(await ordenes()).toEqual(['A', 'B']);
 });
 
-test('ocultar y mostrar', async () => {
-  const { recurso } = await crearRecurso('Guías');
-  await a.ocultarRecursoAccion(fd({ id: String(recurso.id), visible: 'false' }));
-  expect((await db.select().from(recursos))[0].visible).toBe(false);
-  await a.ocultarRecursoAccion(fd({ id: String(recurso.id), visible: 'true' }));
-  expect((await db.select().from(recursos))[0].visible).toBe(true);
+test('borrar elimina el recurso y su fichero del blob', async () => {
+  const { recurso } = await crearRecurso('Guías', { url: PDF });
+  await a.borrarRecursoAccion(fd({ id: String(recurso.id) }));
+  expect(await db.select().from(recursos)).toHaveLength(0);
+  expect(del).toHaveBeenCalledWith(PDF);
+});
+
+test('borrar un enlace externo no toca el blob; id inexistente da error', async () => {
+  const { recurso } = await crearRecurso('Guías', { tipo: 'web', url: 'https://example.com' });
+  await a.borrarRecursoAccion(fd({ id: String(recurso.id) }));
+  expect(del).not.toHaveBeenCalled();
+  expect((await a.borrarRecursoAccion(fd({ id: String(recurso.id) }))).errores?.form).toBeTruthy();
+});
+
+test('sustituir el fichero borra el anterior del blob', async () => {
+  const { recurso, categoria } = await crearRecurso('Guías', { url: PDF });
+  const nuevo = 'https://abc.public.blob.vercel-storage.com/recursos/otra.pdf';
+  await a.guardarRecursoAccion({}, fd({ id: String(recurso.id), categoriaId: String(categoria.id), titulo: 'X', tipo: 'pdf', urlSubida: nuevo }));
+  expect(del).toHaveBeenCalledWith(PDF);
 });
 
 test('categorías: crear, renombrar, validar y mover', async () => {

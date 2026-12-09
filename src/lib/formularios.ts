@@ -1,7 +1,7 @@
 import { esFechaValida, fmtRango } from '@/lib/fechas';
 import type { ChoqueInfo } from '@/lib/reservas';
 
-export type EstadoForm = { errores?: Record<string, string>; valores?: Record<string, string>; ok?: boolean };
+export type EstadoForm = { errores?: Record<string, string>; valores?: Record<string, string>; ok?: boolean; aviso?: string };
 
 export const valoresDe = (fd: FormData) =>
   Object.fromEntries([...fd].filter(([k, v]) => typeof v === 'string' && !k.startsWith('$ACTION')).map(([k, v]) => [k, (v as string).slice(0, 2000)]));

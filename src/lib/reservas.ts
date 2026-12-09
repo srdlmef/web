@@ -91,7 +91,7 @@ export async function guardarOcupacion(o: {
       return { ok: true, id: r.id };
     }
     const filas = await db.update(reservas).set(datos)
-      .where(and(eq(reservas.id, o.id), eq(reservas.origen, 'panel')))
+      .where(and(eq(reservas.id, o.id), inArray(reservas.origen, ['panel', 'web'])))
       .returning({ id: reservas.id });
     return filas.length ? { ok: true, id: o.id } : falloDe(o.id);
   } catch (e) {
@@ -105,6 +105,15 @@ export async function borrarOcupacion(id: number): Promise<Resultado> {
     .where(and(eq(reservas.id, id), eq(reservas.origen, 'panel')))
     .returning({ id: reservas.id });
   return filas.length ? { ok: true } : falloDe(id);
+}
+
+export async function eliminarOcupacion(id: number, motivo: string): Promise<Resultado | { ok: false; error: 'motivo' }> {
+  const [r] = await db.select({ origen: reservas.origen, estado: reservas.estado, actividadId: reservas.actividadId }).from(reservas).where(eq(reservas.id, id));
+  if (!r) return { ok: false, error: 'no-existe' };
+  if (r.origen === 'panel') return borrarOcupacion(id);
+  if (r.origen === 'actividad') return r.actividadId ? borrarActividad(r.actividadId) : falloDe(id);
+  if (!motivo) return { ok: false, error: 'motivo' };
+  return r.estado === 'pendiente' ? denegar(id, motivo) : cancelar(id, motivo);
 }
 
 export async function guardarActividad(a: NuevaActividad & { id?: number }): Promise<Resultado<{ id: number }>> {

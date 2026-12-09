@@ -1,17 +1,20 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { casas, centros } from '@/db/esquema';
+import { casas, centros, reservas } from '@/db/esquema';
+import { enviarCorreos } from '@/lib/correo';
 import { leerId, requireAdmin } from '@/lib/admin';
-import { TIPOS } from '@/lib/fechas';
+import { hoyMadrid, TIPOS } from '@/lib/fechas';
 import { leerFechas, mensajeChoque, texto, valoresDe, type EstadoForm } from '@/lib/formularios';
-import { borrarOcupacion, guardarOcupacion } from '@/lib/reservas';
+import { eliminarOcupacion, guardarOcupacion } from '@/lib/reservas';
 
 function revalidar() {
   revalidatePath('/panel/ocupacion');
   revalidatePath('/');
+  revalidatePath('/panel');
+  revalidatePath('/panel/actividades');
 }
 
 export async function guardarOcupacionAccion(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
@@ -29,6 +32,9 @@ export async function guardarOcupacionAccion(_: EstadoForm, fd: FormData): Promi
   }
 
   const { desde, hasta } = leerFechas(fd, errores);
+  const hoy = hoyMadrid();
+  if (id === undefined && !errores.desde && desde < hoy) errores.desde = 'La fecha de inicio no puede ser anterior a hoy.';
+  if (id !== undefined && !errores.hasta && hasta < hoy) errores.hasta = 'La fecha de fin no puede ser anterior a hoy.';
 
   const tipo = texto(fd, 'tipo', 40);
   const tipoOtro = texto(fd, 'tipoOtro', 100);
@@ -53,6 +59,14 @@ export async function guardarOcupacionAccion(_: EstadoForm, fd: FormData): Promi
   const r = await guardarOcupacion({
     id, casaId: casaId!, desde, hasta, tipoActividad, centroId, centroOtro: centro === 'otro' ? centroOtro : null,
   });
+  if (r.ok && id !== undefined && fd.get('avisar') === '1') {
+    const [w] = await db.select({ id: reservas.id }).from(reservas).where(and(eq(reservas.id, id), eq(reservas.origen, 'web')));
+    if (w && !(await enviarCorreos(id, 'modificada'))) {
+      await db.update(reservas).set({ correoPendiente: false }).where(eq(reservas.id, id));
+      revalidar();
+      return { ok: true, aviso: 'Se han guardado los cambios, pero no se ha podido enviar el correo.' };
+    }
+  }
   revalidar();
   if (r.ok) return { ok: true };
   return { errores: { form: r.error === 'choque' ? mensajeChoque(r.choque) : 'Esta ocupación ya no se puede editar.' }, valores: valoresDe(fd) };
@@ -61,7 +75,8 @@ export async function guardarOcupacionAccion(_: EstadoForm, fd: FormData): Promi
 export async function borrarOcupacionAccion(fd: FormData): Promise<EstadoForm> {
   await requireAdmin('/panel/ocupacion');
   const id = leerId(fd.get('id'));
-  const r = id === null ? null : await borrarOcupacion(id);
+  const r = id === null ? null : await eliminarOcupacion(id, texto(fd, 'motivo', 1000));
   revalidar();
-  return r?.ok ? { ok: true } : { errores: { form: 'Esta ocupación ya no existe o no se puede borrar.' } };
+  if (r?.ok) return { ok: true };
+  return { errores: { form: r?.error === 'motivo' ? 'Escribe el motivo.' : 'Esta ocupación ya no existe o no se puede eliminar.' } };
 }

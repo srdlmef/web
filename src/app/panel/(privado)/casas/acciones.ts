@@ -1,12 +1,13 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { eq, sql } from 'drizzle-orm';
+import { asc, eq, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { casas } from '@/db/esquema';
 import { leerId, requireAdmin } from '@/lib/admin';
 import { enlaceValido, esUnica, texto, valoresDe, type EstadoForm } from '@/lib/formularios';
 import { del } from '@vercel/blob';
+import { direccionDe, intercambiar } from '@/lib/orden';
 import { esUrlBlob } from '@/lib/subidas';
 
 const DESDE = '/panel/casas';
@@ -35,28 +36,24 @@ export async function guardarCasaAccion(_: EstadoForm, fd: FormData): Promise<Es
   const descripcion = texto(fd, 'descripcion', 3000);
   const contacto = texto(fd, 'contacto', 300);
   const urlExterna = texto(fd, 'urlExterna', 500);
-  const ordenTexto = texto(fd, 'orden', 6);
   const slug = slugDe(nombre);
 
   if (!nombre || !slug) errores.nombre = 'Escribe el nombre.';
   if (!/^[A-ZÁÉÍÓÚÑ]{2}$/.test(codigo)) errores.codigo = 'El código son 2 letras.';
   if (!/^#[0-9a-fA-F]{6}$/.test(color)) errores.color = 'Elige un color válido.';
   if (!zona) errores.zona = 'Escribe la zona.';
-  if (!lugar) errores.lugar = 'Escribe el lugar.';
   const plazas = plazasTexto && /^\d+$/.test(plazasTexto) ? Number(plazasTexto) : null;
   if (plazasTexto && (plazas === null || plazas < 1 || plazas > 9999)) errores.plazas = 'Escribe un número de plazas entre 1 y 9999, o déjalo vacío.';
-  const orden = !ordenTexto ? 0 : /^\d+$/.test(ordenTexto) ? Number(ordenTexto) : -1;
-  if (orden < 0 || orden > 9999) errores.orden = 'Escribe un número entre 0 y 9999.';
   if (urlExterna && !enlaceValido(urlExterna)) errores.urlExterna = 'Escribe un enlace completo, con https://.';
 
   if (Object.keys(errores).length) return { errores, valores: valoresDe(fd) };
   const datos = {
     nombre, codigo, color: color.toLowerCase(), zona, lugar, plazas, descripcion, contacto: contacto || null,
-    solicitable: fd.get('solicitable') === 'on', urlExterna: urlExterna || null, orden,
+    solicitable: fd.get('solicitable') === 'on', urlExterna: urlExterna || null,
   };
   try {
     if (id === undefined) {
-      await db.insert(casas).values({ ...datos, slug });
+      await db.insert(casas).values({ ...datos, slug, orden: sql`(select coalesce(max(${casas.orden}), -1) + 1 from ${casas})` });
       revalidar(slug);
     } else {
       const [c] = await db.update(casas).set(datos).where(eq(casas.id, id)).returning({ slug: casas.slug });
@@ -96,4 +93,17 @@ export async function quitarFotoCasaAccion(fd: FormData): Promise<EstadoForm> {
   if (c && esUrlBlob(url, 'casas')) await del(url).catch(() => {});
   revalidar(c?.slug);
   return c ? { ok: true } : { errores: { form: 'Esta casa ya no existe.' } };
+}
+
+export async function moverCasaAccion(fd: FormData): Promise<EstadoForm> {
+  await requireAdmin(DESDE);
+  const id = leerId(fd.get('id'));
+  const direccion = direccionDe(fd);
+  if (id === null || !direccion) return { errores: { form: 'No se puede mover.' } };
+  await db.transaction(async (tx) => {
+    const fila = await tx.select({ id: casas.id }).from(casas).orderBy(asc(casas.orden), asc(casas.nombre)).for('update');
+    await intercambiar(fila.map((f) => f.id), id, direccion, (x, orden) => tx.update(casas).set({ orden }).where(eq(casas.id, x)));
+  });
+  revalidar();
+  return { ok: true };
 }

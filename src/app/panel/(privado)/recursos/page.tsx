@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import { asc } from 'drizzle-orm';
 import { AccionFila } from '@/components/AccionFila';
+import { Ico, EnlaceIcono, ICONO } from '@/components/IconosAccion';
 import { ModalEdicion } from '@/components/ModalEdicion';
 import { db } from '@/db';
 import { categoriasRecurso, recursos } from '@/db/esquema';
 import { leerId, requireAdmin } from '@/lib/admin';
-import { moverCategoriaAccion, moverRecursoAccion, ocultarRecursoAccion } from './acciones';
+import { moverCategoriaAccion, moverRecursoAccion, borrarRecursoAccion } from './acciones';
 import { CabeceraSeccion } from './CabeceraSeccion';
 import { FormularioCategoria } from './FormularioCategoria';
 import { FormularioRecurso } from './FormularioRecurso';
@@ -39,18 +40,20 @@ export default async function PanelRecursos({ searchParams }: PageProps<'/panel/
           </CabeceraSeccion>
           <ul className="sols">
             {lista.filter((r) => r.categoriaId === c.id).map((r) => (
-              <li key={r.id} className="sol">
+              <li key={r.id} className="sol sol-fila">
+                <div className="sol-cuerpo">
                 <div className="sol-cab"><strong>{r.titulo}</strong></div>
                 <div className="sol-tags">
-                  <span className={`tag ${r.visible ? 'tag-ocup' : 'tag-pend'}`}>{r.visible ? 'Visible' : 'Oculto'}</span>
+                  {!r.visible && <span className="tag tag-pend">Oculto</span>}
                   <span className="tag tag-ocup">{r.tipo}</span>
                 </div>
                 {r.descripcion && <p className="sol-det">{r.descripcion}</p>}
-                <div className="sol-acc">
-                  <AccionFila accion={moverRecursoAccion} campos={{ id: r.id, direccion: 'arriba' }} texto="↑ Subir" />
-                  <AccionFila accion={moverRecursoAccion} campos={{ id: r.id, direccion: 'abajo' }} texto="↓ Bajar" />
-                  <Link className="btn btn-corto" href={`/panel/recursos?editar=${r.id}`} scroll={false}>Editar</Link>
-                  <AccionFila accion={ocultarRecursoAccion} campos={{ id: r.id, visible: String(!r.visible) }} texto={r.visible ? 'Ocultar' : 'Mostrar'} />
+                </div>
+                <div className="sol-iconos">
+                  <AccionFila accion={moverRecursoAccion} campos={{ id: r.id, direccion: 'arriba' }} texto={<Ico d={ICONO.subir} />} etiqueta="Subir" icono />
+                  <AccionFila accion={moverRecursoAccion} campos={{ id: r.id, direccion: 'abajo' }} texto={<Ico d={ICONO.bajar} />} etiqueta="Bajar" icono />
+                  <EnlaceIcono href={`/panel/recursos?editar=${r.id}`} etiqueta="Editar" d={ICONO.editar} />
+                  <AccionFila accion={borrarRecursoAccion} campos={{ id: r.id }} texto={<Ico d={ICONO.borrar} />} etiqueta="Eliminar" icono exito="Recurso eliminado" nombre={r.titulo} confirmar="Vas a eliminar este recurso y, si tiene un fichero subido, también se eliminará. Esta acción no se puede deshacer." />
                 </div>
               </li>
             ))}

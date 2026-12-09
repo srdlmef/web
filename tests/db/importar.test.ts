@@ -61,7 +61,7 @@ test('importar dos veces deja las mismas cuentas', async () => {
     aRevisar: ['Jornadas Universitarias (Molino Pb, 2027-02-12 – 2027-02-14)'],
   });
   expect(r1.recursos.sinSubir).toHaveLength(FICHEROS);
-  expect(despues1).toMatchObject({ reservas: 3, actividades: 2, casas: 7, centros: 12, categoriasRecurso: 5, recursos: ENLACES });
+  expect(despues1).toMatchObject({ reservas: 3, actividades: 2, casas: 8, centros: 12, categoriasRecurso: 5, recursos: ENLACES });
 
   const r2 = await importar(ruta, dir);
   expect(r2).toMatchObject({ nuevas: { reservas: 0, actividades: 0 }, existentes: 4, choques: [] });

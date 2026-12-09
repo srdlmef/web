@@ -2,20 +2,23 @@
 
 import { useActionState, useState } from 'react';
 import { aceptarAccion, cancelarAccion, denegarAccion, reenviarAccion, type EstadoAccion } from '@/app/panel/(privado)/acciones';
+import { useAvisar } from '@/components/Avisos';
 import { Chip } from '@/components/Chip';
 import type { SolicitudPanel } from '@/lib/consultas';
 import { fmtLargo, fmtRango } from '@/lib/fechas';
 
 const ACCIONES = { aceptar: aceptarAccion, denegar: denegarAccion, cancelar: cancelarAccion, reenviar: reenviarAccion };
+const EXITO = { aceptar: 'Solicitud aceptada', denegar: 'Solicitud denegada', cancelar: 'Reserva cancelada', reenviar: 'Correo reenviado' };
 const ESTADOS = { pendiente: 'Pendiente', aprobada: 'Aprobada', denegada: 'Denegada', cancelada: 'Cancelada' };
 
 export function TarjetaSolicitud({ s }: { s: SolicitudPanel }) {
+  const avisar = useAvisar();
   const [motivo, setMotivo] = useState(false);
   const [estado, enviar, enviando] = useActionState(async (_: EstadoAccion, fd: FormData) => {
     const accion = ACCIONES[fd.get('op') as keyof typeof ACCIONES];
     if (!accion) return {};
     const r = await accion(fd);
-    if (!r.error) setMotivo(false);
+    if (!r.error) { setMotivo(false); avisar(EXITO[fd.get('op') as keyof typeof EXITO]); }
     return r;
   }, {});
   const pendiente = s.estado === 'pendiente';

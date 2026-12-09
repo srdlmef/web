@@ -4,17 +4,21 @@ import { upload } from '@vercel/blob/client';
 import Link from 'next/link';
 import { useActionState, useRef, useState, useTransition } from 'react';
 import type { CategoriaRecurso, Recurso } from '@/db/esquema';
+import { conAviso, useAvisar } from '@/components/Avisos';
 import { useCerrarAlGuardar } from '@/components/ModalEdicion';
 import type { EstadoForm } from '@/lib/formularios';
 import { MAX_BYTES, TIPOS_SUBIDA } from '@/lib/subidas';
 import { guardarRecursoAccion } from './acciones';
 
 export function FormularioRecurso({ categorias, editar }: { categorias: CategoriaRecurso[]; editar?: Recurso }) {
-  const [estado, accion, enviando] = useActionState<EstadoForm, FormData>(guardarRecursoAccion, {});
+  const avisar = useAvisar();
+  const [estado, accion, enviando] = useActionState<EstadoForm, FormData>(conAviso(avisar, guardarRecursoAccion, editar ? 'Recurso guardado' : 'Recurso creado'), {});
   useCerrarAlGuardar(estado.ok);
   const [, empezar] = useTransition();
   const [errorSubida, setErrorSubida] = useState('');
   const [subiendo, setSubiendo] = useState(false);
+  const [tipo, setTipo] = useState<string>(editar?.tipo ?? '');
+  const actual = !!editar && (editar.tipo === 'pdf' || editar.tipo === 'imagen');
   const fichero = useRef<HTMLInputElement>(null);
   const e = estado.errores ?? {};
   const v = estado.valores;
@@ -64,7 +68,8 @@ export function FormularioRecurso({ categorias, editar }: { categorias: Categori
       </label>
       <label className="campo">
         <span>Tipo</span>
-        <select name="tipo" defaultValue={v?.tipo ?? editar?.tipo ?? 'web'} aria-invalid={!!e.tipo}>
+        <select name="tipo" defaultValue={v?.tipo ?? tipo} onChange={(ev) => setTipo(ev.target.value)} aria-invalid={!!e.tipo}>
+          <option value="" disabled>Elige un tipo</option>
           <option value="web">Web</option>
           <option value="video">Vídeo</option>
           <option value="pdf">PDF</option>
@@ -72,20 +77,28 @@ export function FormularioRecurso({ categorias, editar }: { categorias: Categori
         </select>
         {e.tipo && <small className="error">{e.tipo}</small>}
       </label>
-      <label className="campo">
-        <span>Subir PDF o imagen</span>
-        <input ref={fichero} type="file" name="fichero" accept={TIPOS_SUBIDA.recursos.join(',')} />
-        <small className="nota">Si subes un fichero, se usa en vez del enlace y el tipo pasa a PDF o Imagen.</small>
-        {errorSubida && <small className="error" role="alert">{errorSubida}</small>}
-      </label>
-      <label className="campo">
-        <span>Enlace{editar ? ' (vacío = conservar el actual)' : ''}</span>
-        <input type="url" name="enlace" maxLength={1000} defaultValue={v?.enlace ?? ''} aria-invalid={!!e.enlace} />
-        {e.enlace && <small className="error">{e.enlace}</small>}
-      </label>
-      {e.form && <p className="error" role="alert">{e.form}</p>}
-      {estado.ok && <p className="ok-msg" role="status">Guardado.</p>}
+      {(tipo === 'pdf' || tipo === 'imagen') && (
+        <label className="campo">
+          <span>{actual ? 'Sustituir PDF o imagen' : 'Subir PDF o imagen'}</span>
+          {actual && (editar.tipo === 'imagen'
+            // eslint-disable-next-line @next/next/no-img-element
+            ? <img className="prev-recurso" src={editar.url} alt="Imagen actual" />
+            : <a href={editar.url} target="_blank" rel="noreferrer">Ver el PDF actual</a>)}
+          <input ref={fichero} type="file" name="fichero" accept={TIPOS_SUBIDA.recursos.join(',')} />
+          {actual && <small className="nota">Ya hay un fichero subido. Si eliges otro, lo sustituye.</small>}
+          {errorSubida && <small className="error" role="alert">{errorSubida}</small>}
+          {e.enlace && <small className="error" role="alert">{e.enlace}</small>}
+        </label>
+      )}
+      {(tipo === 'web' || tipo === 'video') && (
+        <label className="campo">
+          <span>Enlace (opcional)</span>
+          <input type="url" name="enlace" maxLength={1000} defaultValue={v?.enlace ?? editar?.url ?? ''} aria-invalid={!!e.enlace} />
+          {e.enlace && <small className="error">{e.enlace}</small>}
+        </label>
+      )}
       <div className="sol-acc">
+        {e.form && <p className="error" role="alert">{e.form}</p>}
         <Link className="btn" href="/panel/recursos" scroll={false}>Cancelar</Link>
         <button className="btn btn-pri" disabled={enviando || subiendo}>{subiendo ? 'Subiendo…' : editar ? 'Guardar cambios' : 'Crear recurso'}</button>
       </div>
