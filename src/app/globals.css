@@ -101,9 +101,13 @@ legend { font-family: var(--font-head); font-weight: 700; font-size: 18px; paddi
 .ev-meta a { color: var(--ink); font-weight: 500; }
 
 /* casas */
-.filtros { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; padding: 14px; background: var(--surface-2); border-radius: var(--r-card); }
+.filtros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; padding: 14px; background: var(--surface-2); border-radius: var(--r-card); }
 .filtros .campo { margin-bottom: 10px; }
 .filtros .campo > span { font-size: 14px; }
+.filtros .campo { min-width: 0; }
+.filtros .campo input, .filtros .campo select { min-width: 0; padding: 10px 8px; font-size: 15px; }
+.filtros .campo select { padding-right: 32px; background-position: right 8px center; background-size: 18px; }
+.filtros .campo input::-webkit-calendar-picker-indicator { background-size: 18px; margin: 0; }
 .resumen { margin: 12px 0 0; font-weight: 500; }
 .casas { display: grid; gap: 12px; }
 .casa-link { display: grid; gap: 4px; padding: 16px; border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--line); text-decoration: none; transition: border-color .15s ease-out; }
@@ -222,7 +226,7 @@ button.rec-acc { background: none; border: 0; padding: 0; font: inherit; font-we
 @media (min-width: 900px) {
   .cab h1 { font-size: 32px; }
   .casas { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
-  .filtros { grid-template-columns: repeat(4, 1fr); }
+  .filtros { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   #fsol { display: grid; grid-template-columns: 420px 1fr; gap: 0 48px; align-items: start; }
   #fsol > fieldset:first-of-type { grid-row: span 4; margin-top: 0; }
   #fsol > fieldset:nth-of-type(2) { margin-top: 0; }
