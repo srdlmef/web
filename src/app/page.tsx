@@ -1,8 +1,10 @@
 import Link from 'next/link';
+import { CalendarioMes } from '@/components/CalendarioMes';
 import { Chip } from '@/components/Chip';
+import { ModalEdicion } from '@/components/ModalEdicion';
 import { SelloFecha } from '@/components/SelloFecha';
 import { eventosProximos, opcionesFiltroCalendario, proximaOcupacionPorCasa, type EventoPublico } from '@/lib/consultas';
-import { fmtLargo, fmtMes, fmtRango, hoyMadrid } from '@/lib/fechas';
+import { fmtLargo, fmtMes, fmtRango, hoyMadrid, mesSiguiente } from '@/lib/fechas';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,13 +30,28 @@ function FilaEvento({ e }: { e: EventoPublico }) {
 }
 
 export default async function Calendario({ searchParams }: PageProps<'/'>) {
-  const { f } = await searchParams;
+  const { f, v, m, e: claveEvento } = await searchParams;
   const filtro = typeof f === 'string' ? f : '';
+  const vista = v === 'lista' ? 'lista' : 'cal';
   const hoy = hoyMadrid();
+  const mesHoy = hoy.slice(0, 7);
   const [eventos, opciones, casas] = await Promise.all([
     eventosProximos(hoy, filtro || undefined), opcionesFiltroCalendario(hoy), proximaOcupacionPorCasa(hoy),
   ]);
   const meses = Map.groupBy(eventos, (e) => e.desde.slice(0, 7));
+  const ultimo = eventos.reduce((mx, e) => (e.hasta.slice(0, 7) > mx ? e.hasta.slice(0, 7) : mx), mesHoy);
+  const mes = typeof m === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(m) && m >= mesHoy && m <= ultimo ? m : mesHoy;
+  const url = (o: { f?: string; v?: string; m?: string; e?: string }) => {
+    const q = new URLSearchParams();
+    if (o.f) q.set('f', o.f);
+    if (o.v) q.set('v', o.v);
+    if (o.m && o.m !== mesHoy) q.set('m', o.m);
+    if (o.e) q.set('e', o.e);
+    return q.size ? `/?${q}` : '/';
+  };
+  const lista = vista === 'lista' ? 'lista' : undefined;
+  const abierto = typeof claveEvento === 'string' ? eventos.find((e) => e.clave === claveEvento) : undefined;
+  const cierre = url({ f: filtro, v: lista, m: mes });
 
   return (
     <>
@@ -44,11 +61,25 @@ export default async function Calendario({ searchParams }: PageProps<'/'>) {
       </div>
       <div className="chips" role="group" aria-label="Filtrar">
         {opciones.map((o) => (
-          <Link key={o.valor} className="chip" href={o.valor ? `/?f=${encodeURIComponent(o.valor)}` : '/'}
-            aria-current={o.valor === filtro ? 'true' : undefined}>{o.texto}</Link>
+          <Link key={o.valor} className="chip" href={url({ f: o.valor, v: lista })} aria-current={o.valor === filtro ? 'true' : undefined}>{o.texto}</Link>
         ))}
       </div>
-      <div className="cal-layout">
+      {abierto && (
+        <ModalEdicion volver={cierre} titulo={abierto.titulo}>
+          <ul className="evs modal-ev"><FilaEvento e={abierto} /></ul>
+          <div className="sol-acc"><Link className="btn" href={cierre} replace scroll={false}>Cerrar</Link></div>
+        </ModalEdicion>
+      )}
+      <div className="vistas" role="group" aria-label="Vista">
+        <Link className="chip" href={url({ f: filtro })} aria-current={vista === 'cal' ? 'true' : undefined}>Calendario</Link>
+        <Link className="chip" href={url({ f: filtro, v: 'lista' })} aria-current={vista === 'lista' ? 'true' : undefined}>Lista</Link>
+      </div>
+      <div className={`cal-layout vista-${vista}`}>
+        <div className="cal-mes-caja">
+          <CalendarioMes mes={mes} eventos={eventos} hoy={hoy} enlace={(clave) => url({ f: filtro, v: lista, m: mes, e: clave })}
+            anterior={mes > mesHoy ? url({ f: filtro, m: mesSiguiente(mes, -1) }) : null}
+            siguiente={mes < ultimo ? url({ f: filtro, m: mesSiguiente(mes, 1) }) : null} />
+        </div>
         <div className="cal-lista">
           {meses.size ? [...meses].map(([mes, lista]) => (
             <section key={mes} className="mes">
