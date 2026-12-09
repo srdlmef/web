@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { CalendarioMes } from '@/components/CalendarioMes';
+import { Pendiente } from '@/components/Pendiente';
 import { Chip } from '@/components/Chip';
 import { ModalEdicion } from '@/components/ModalEdicion';
 import { SelloFecha } from '@/components/SelloFecha';
@@ -61,7 +62,7 @@ export default async function Calendario({ searchParams }: PageProps<'/'>) {
       </div>
       <div className="chips" role="group" aria-label="Filtrar">
         {opciones.map((o) => (
-          <Link key={o.valor} className="chip" href={url({ f: o.valor, v: lista })} aria-current={o.valor === filtro ? 'true' : undefined}>{o.texto}</Link>
+          <Link key={o.valor} className="chip" href={url({ f: o.valor, v: lista })} aria-current={o.valor === filtro ? 'true' : undefined}>{o.texto}<Pendiente /></Link>
         ))}
       </div>
       {abierto && (
@@ -71,8 +72,8 @@ export default async function Calendario({ searchParams }: PageProps<'/'>) {
         </ModalEdicion>
       )}
       <div className="vistas" role="group" aria-label="Vista">
-        <Link className="chip" href={url({ f: filtro })} aria-current={vista === 'cal' ? 'true' : undefined}>Calendario</Link>
-        <Link className="chip" href={url({ f: filtro, v: 'lista' })} aria-current={vista === 'lista' ? 'true' : undefined}>Lista</Link>
+        <Link className="chip" href={url({ f: filtro })} aria-current={vista === 'cal' ? 'true' : undefined}>Calendario<Pendiente /></Link>
+        <Link className="chip" href={url({ f: filtro, v: 'lista' })} aria-current={vista === 'lista' ? 'true' : undefined}>Lista<Pendiente /></Link>
       </div>
       <div className={`cal-layout vista-${vista}`}>
         <div className="cal-mes-caja">

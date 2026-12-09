@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Pendiente } from './Pendiente';
 import { Pez } from './Pez';
 
 const ICONOS = {
@@ -26,7 +27,7 @@ export function Navegacion() {
         <div className="top-in">
           <Link className="marca" href="/"><Pez /><span>San Rafael MEF</span></Link>
           <nav className="nav-top" aria-label="Secciones">
-            {SECCIONES.map((s) => <Link key={s.href} href={s.href} aria-current={actual(s.href)}>{s.texto}</Link>)}
+            {SECCIONES.map((s) => <Link key={s.href} href={s.href} aria-current={actual(s.href)}>{s.texto}<Pendiente /></Link>)}
           </nav>
         </div>
       </header>
@@ -34,7 +35,7 @@ export function Navegacion() {
         {SECCIONES.map((s) => (
           <Link key={s.href} href={s.href} aria-current={actual(s.href)}>
             <svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d={s.icono} /></svg>
-            <span>{s.texto}</span>
+            <span>{s.texto}</span><Pendiente />
           </Link>
         ))}
       </nav>
