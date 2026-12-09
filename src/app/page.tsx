@@ -8,14 +8,16 @@ export const dynamic = 'force-dynamic';
 
 function FilaEvento({ e }: { e: EventoPublico }) {
   return (
-    <li className="ev">
+    <li className={e.casa ? 'ev' : 'ev ev-sin-casa'}>
       <SelloFecha desde={e.desde} hasta={e.hasta} pendiente={e.pendiente} delegacion={e.delegacion} />
       <span className="ev-cuerpo">
         <span className="ev-tit">{e.titulo}</span>
-        <span className="ev-meta">
-          <Chip casa={e.casa} /> {e.casa ? <Link href={`/casas/${e.casa.slug}`}>{e.lugar}</Link> : e.lugar}
-          {e.detalle && ` · ${e.detalle}`}
-        </span>
+        {(e.casa || e.lugar || e.detalle) && (
+          <span className="ev-meta">
+            {e.casa && <Chip casa={e.casa} />} {e.casa ? <Link href={`/casas/${e.casa.slug}`}>{e.lugar}</Link> : e.lugar}
+            {e.detalle && ` · ${e.detalle}`}
+          </span>
+        )}
         {e.descripcion && <span className="ev-meta">{e.descripcion}</span>}
         {e.enlace && <span className="ev-meta"><a href={e.enlace} target="_blank" rel="noopener">Más información</a></span>}
       </span>
