@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Pendiente } from '@/components/Pendiente';
 import { AccionFila } from '@/components/AccionFila';
 import { Ico, EnlaceIcono, ICONO } from '@/components/IconosAccion';
 import { ModalEdicion } from '@/components/ModalEdicion';
@@ -36,14 +37,14 @@ export default async function Ocupacion({ searchParams }: PageProps<'/panel/ocup
   return (
     <>
       <nav className="chips" aria-label="Casa">
-        <Link className="chip" href="/panel/ocupacion" aria-current={casa ? undefined : 'page'}>Todas</Link>
+        <Link className="chip" href="/panel/ocupacion" aria-current={casa ? undefined : 'page'}>Todas<Pendiente /></Link>
         {casas.map((c) => (
-          <Link key={c.id} className="chip" href={`/panel/ocupacion?casa=${c.id}`} aria-current={c.id === casa?.id ? 'page' : undefined}>{c.nombre}</Link>
+          <Link key={c.id} className="chip" href={`/panel/ocupacion?casa=${c.id}`} aria-current={c.id === casa?.id ? 'page' : undefined}>{c.nombre}<Pendiente /></Link>
         ))}
       </nav>
       <div className="panel-cab">
         <h2 className="grupo">{casa ? `${casa.nombre}: próximas fechas` : 'Todas las casas: próximas fechas'}</h2>
-        <Link className="btn btn-corto btn-pri" href={`${base}${sep}nuevo=1`} scroll={false}>Añadir</Link>
+        <Link className="btn btn-corto btn-pri" href={`${base}${sep}nuevo=1`} scroll={false}>Añadir<Pendiente /></Link>
       </div>
       {filas.length
         ? (

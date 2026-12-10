@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { fmtLargo, fmtMes, semanasDelMes } from '@/lib/fechas';
+import { Pendiente } from './Pendiente';
 
 export type EstadoDia = 'ocupado' | 'pendiente';
 
@@ -32,7 +33,7 @@ export function MesGrid({ mes, dias, hoy, seleccion, onDia, enlace, nav, abierto
           const texto = e === 'pendiente' ? 'pendiente de confirmar' : e === 'ocupado' ? 'ocupado' : pasado ? 'pasado' : cerrado ? 'no disponible' : editable ? 'disponible' : 'libre';
           const etiqueta = `${fmtLargo(s)}: ${texto}`;
           const num = Number(s.slice(8));
-          if (!onDia && enlace && est === 'libre') return <Link key={s} href={enlace(s)} className="d d-libre" aria-label={`${etiqueta}. Solicitar este día`}><span>{num}</span></Link>;
+          if (!onDia && enlace && est === 'libre') return <Link key={s} href={enlace(s)} className="d d-libre" aria-label={`${etiqueta}. Solicitar este día`}><span>{num}</span><Pendiente /></Link>;
           if (editable && !pasado) {
             return (
               <button key={s} type="button" className={`d d-${est}`} aria-pressed={!cerrado} aria-label={etiqueta} onClick={() => onDia?.(s)}>

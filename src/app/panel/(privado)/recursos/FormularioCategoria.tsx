@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Pendiente } from '@/components/Pendiente';
 import { useActionState, useEffect } from 'react';
 import { conAviso, useAvisar } from '@/components/Avisos';
 import { useCerrarAlGuardar } from '@/components/ModalEdicion';
@@ -27,7 +28,7 @@ export function FormularioCategoria({ categoria, alTerminar }: { categoria?: Cat
         {e.form && <p className="error" role="alert">{e.form}</p>}
         {categoria
           ? <button type="button" className="btn btn-corto" onClick={alTerminar}>Cancelar</button>
-          : <Link className="btn" href="/panel/recursos" scroll={false}>Cancelar</Link>}
+          : <Link className="btn" href="/panel/recursos" scroll={false}>Cancelar<Pendiente /></Link>}
         <button className="btn btn-corto btn-pri" disabled={enviando}>{categoria ? 'Guardar' : 'Crear sección'}</button>
       </div>
     </form>

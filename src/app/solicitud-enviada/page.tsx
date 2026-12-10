@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Pendiente } from '@/components/Pendiente';
 import { Pez } from '@/components/Pez';
 import { solicitudEnviada } from '@/lib/consultas';
 import { fmtLargo, fmtRango } from '@/lib/fechas';
@@ -20,7 +21,7 @@ export default async function SolicitudEnviada({ searchParams }: PageProps<'/sol
       {s && <p>Has pedido <strong>{s.casa}</strong> {s.desde === s.hasta ? `el ${fmtLargo(s.desde)}` : `del ${fmtLargo(s.desde)} al ${fmtLargo(s.hasta)}`}. Las fechas ya aparecen como pendientes.</p>}
       <p>Te llegará un correo de confirmación. Cuando la responsable la acepte o la deniegue, recibirás otro.</p>
       <div className="accion">
-        {s ? <Link className="btn" href={`/casas/${s.slug}`}>Ver {s.casa}</Link> : <Link className="btn" href="/casas">Ver casas</Link>}
+        {s ? <Link className="btn" href={`/casas/${s.slug}`}>Ver {s.casa}<Pendiente /></Link> : <Link className="btn" href="/casas">Ver casas<Pendiente /></Link>}
       </div>
     </div>
   );

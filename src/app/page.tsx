@@ -17,7 +17,7 @@ function FilaEvento({ e }: { e: EventoPublico }) {
         <span className="ev-tit">{e.titulo}</span>
         {(e.casa || e.lugar || e.detalle) && (
           <span className="ev-meta">
-            {e.casa && <Chip casa={e.casa} />} {e.casa ? <Link href={`/casas/${e.casa.slug}`}>{e.lugar}</Link> : e.lugar}
+            {e.casa && <Chip casa={e.casa} />} {e.casa ? <Link href={`/casas/${e.casa.slug}`}>{e.lugar}<Pendiente /></Link> : e.lugar}
             {e.detalle && ` · ${e.detalle}`}
           </span>
         )}
@@ -68,7 +68,7 @@ export default async function Calendario({ searchParams }: PageProps<'/'>) {
       {abierto && (
         <ModalEdicion volver={cierre} titulo={abierto.titulo}>
           <ul className="evs modal-ev"><FilaEvento e={abierto} /></ul>
-          <div className="sol-acc"><Link className="btn" href={cierre} replace scroll={false}>Cerrar</Link></div>
+          <div className="sol-acc"><Link className="btn" href={cierre} replace scroll={false}>Cerrar<Pendiente /></Link></div>
         </ModalEdicion>
       )}
       <div className="vistas" role="group" aria-label="Vista">
@@ -96,7 +96,7 @@ export default async function Calendario({ searchParams }: PageProps<'/'>) {
             {casas.map((c) => (
               <li key={c.slug} className="casa">
                 <Link className="casa-link" href={`/casas/${c.slug}`}>
-                  <span className="casa-cab"><Chip casa={c} /><span className="casa-nom">{c.nombre}</span></span>
+                  <span className="casa-cab"><Chip casa={c} /><span className="casa-nom">{c.nombre}</span><Pendiente /></span>
                   <span className="casa-meta">{[c.lugar, c.zona].filter(Boolean).join(', ')}{c.plazas ? ` · ${c.plazas} plazas` : ''}</span>
                   <span className="casa-estado">
                     {c.proxima ? `Próxima ocupación: ${fmtRango(c.proxima.desde, c.proxima.hasta)}` : 'Sin ocupaciones próximas'}

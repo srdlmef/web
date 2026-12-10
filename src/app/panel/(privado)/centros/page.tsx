@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Pendiente } from '@/components/Pendiente';
 import { asc } from 'drizzle-orm';
 import { ModalEdicion } from '@/components/ModalEdicion';
 import { db } from '@/db';
@@ -16,7 +17,7 @@ export default async function PanelCentros({ searchParams }: PageProps<'/panel/c
     <>
       <div className="panel-cab">
         <h2 className="grupo">Centros</h2>
-        <Link className="btn btn-corto btn-pri" href="/panel/centros?nuevo=1" scroll={false}>Nuevo centro</Link>
+        <Link className="btn btn-corto btn-pri" href="/panel/centros?nuevo=1" scroll={false}>Nuevo centro<Pendiente /></Link>
       </div>
       {lista.length
         ? <ul className="admin-lista">{lista.map((c) => <FilaCentro key={`${c.id}-${c.nombre}`} centro={c} />)}</ul>

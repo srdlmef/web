@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Pendiente } from '@/components/Pendiente';
 import { useActionState, useState } from 'react';
 import type { Casa } from '@/db/esquema';
 import { conAviso, useAvisar } from '@/components/Avisos';
@@ -46,7 +47,7 @@ export function FormularioCasa({ editar, colorInicial, children }: { editar?: Ca
       {children}
       <div className="sol-acc">
         {e.form && <p className="error" role="alert">{e.form}</p>}
-        <Link className="btn" href="/panel/casas" scroll={false}>Cancelar</Link>
+        <Link className="btn" href="/panel/casas" scroll={false}>Cancelar<Pendiente /></Link>
         <button className="btn btn-pri" disabled={enviando}>{editar ? 'Guardar cambios' : 'Crear casa'}</button>
       </div>
     </form>

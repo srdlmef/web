@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Pendiente } from '@/components/Pendiente';
 import { notFound } from 'next/navigation';
 import { eq } from 'drizzle-orm';
 import { db } from '@/db';
@@ -19,7 +20,7 @@ export default async function Disponibilidad({ params }: PageProps<'/panel/casas
 
   return (
     <>
-      <Link className="volver" href="/panel/casas">‹ Casas</Link>
+      <Link className="volver" href="/panel/casas">‹ Casas<Pendiente /></Link>
       <h2 className="grupo">Disponibilidad · {casa.nombre}</h2>
       <p className="nota">Solo se pueden pedir desde la web los días disponibles. Toca un día para cambiarlo.</p>
       <EditorDisponibilidad id={casa.id} hoy={hoy} abiertos={await diasAbiertos(casa.id, hoy)} />

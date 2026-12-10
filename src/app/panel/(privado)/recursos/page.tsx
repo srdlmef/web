@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Pendiente } from '@/components/Pendiente';
 import { asc } from 'drizzle-orm';
 import { AccionFila } from '@/components/AccionFila';
 import { Ico, EnlaceIcono, ICONO } from '@/components/IconosAccion';
@@ -28,8 +29,8 @@ export default async function PanelRecursos({ searchParams }: PageProps<'/panel/
       <div className="panel-cab">
         <h2 className="grupo">Recursos</h2>
         <div className="panel-cab-acc">
-          <Link className="btn btn-corto" href="/panel/recursos?nuevo=seccion" scroll={false}>Nueva sección</Link>
-          {categorias.length > 0 && <Link className="btn btn-corto btn-pri" href="/panel/recursos?nuevo=1" scroll={false}>Nuevo recurso</Link>}
+          <Link className="btn btn-corto" href="/panel/recursos?nuevo=seccion" scroll={false}>Nueva sección<Pendiente /></Link>
+          {categorias.length > 0 && <Link className="btn btn-corto btn-pri" href="/panel/recursos?nuevo=1" scroll={false}>Nuevo recurso<Pendiente /></Link>}
         </div>
       </div>
       {categorias.length ? categorias.map((c) => (

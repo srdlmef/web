@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Pendiente } from '@/components/Pendiente';
 import type { CSSProperties } from 'react';
 import type { EventoPublico } from '@/lib/consultas';
 import { fmtLargo, fmtMes, semanasDelMes } from '@/lib/fechas';
@@ -10,16 +11,16 @@ const MAX = 3;
 function Pildora({ e, href }: { e: EventoPublico; href: string }) {
   const clase = ['pil', e.pendiente && 'pil-pend', !e.casa && 'pil-sin'].filter(Boolean).join(' ');
   const texto = `${e.titulo}${e.lugar ? ` · ${e.lugar}` : ''}${e.pendiente ? ' (pendiente)' : ''}`;
-  return <li className={clase} style={e.casa ? ({ '--c': e.casa.color } as CSSProperties) : undefined} title={texto}><Link href={href} scroll={false}>{e.titulo}</Link></li>;
+  return <li className={clase} style={e.casa ? ({ '--c': e.casa.color } as CSSProperties) : undefined} title={texto}><Link href={href} scroll={false}><Pendiente />{e.titulo}</Link></li>;
 }
 
 export function CalendarioMes({ mes, eventos, hoy, anterior, siguiente, enlace }: Props) {
   return (
     <div className="cal-mes">
       <div className="cal-mes-nav">
-        {anterior ? <Link className="chip" href={anterior} aria-label="Mes anterior">←</Link> : <span />}
+        {anterior ? <Link className="chip" href={anterior} aria-label="Mes anterior">←<Pendiente /></Link> : <span />}
         <h2 className="mes-tit">{fmtMes(mes)}</h2>
-        {siguiente ? <Link className="chip" href={siguiente} aria-label="Mes siguiente">→</Link> : <span />}
+        {siguiente ? <Link className="chip" href={siguiente} aria-label="Mes siguiente">→<Pendiente /></Link> : <span />}
       </div>
       <div className="cal-mes-sem" aria-hidden="true">{['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d) => <span key={d}>{d}</span>)}</div>
       <div className="cal-mes-dias">

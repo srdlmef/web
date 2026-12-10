@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Pendiente } from '@/components/Pendiente';
 import { notFound } from 'next/navigation';
 import { TarjetaSolicitud } from '@/components/TarjetaSolicitud';
 import { desdeSolicitud, leerId, requireAdmin } from '@/lib/admin';
@@ -13,7 +14,7 @@ export default async function Solicitud({ params }: PageProps<'/panel/solicitude
   if (!s) notFound();
   return (
     <>
-      <p><Link href="/panel">Todas las solicitudes</Link></p>
+      <p><Link href="/panel">Todas las solicitudes<Pendiente /></Link></p>
       <ul className="sols"><TarjetaSolicitud s={s} /></ul>
     </>
   );

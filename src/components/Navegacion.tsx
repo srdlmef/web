@@ -25,7 +25,7 @@ export function Navegacion() {
     <>
       <header className="top">
         <div className="top-in">
-          <Link className="marca" href="/"><Pez /><span>San Rafael MEF</span></Link>
+          <Link className="marca" href="/"><Pez /><span>San Rafael MEF</span><Pendiente /></Link>
           <nav className="nav-top" aria-label="Secciones">
             {SECCIONES.map((s) => <Link key={s.href} href={s.href} aria-current={actual(s.href)}>{s.texto}<Pendiente /></Link>)}
           </nav>

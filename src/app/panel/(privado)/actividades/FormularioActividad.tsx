@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Pendiente } from '@/components/Pendiente';
 import { useActionState } from 'react';
 import type { Actividad } from '@/db/esquema';
 import { conAviso, useAvisar } from '@/components/Avisos';
@@ -57,7 +58,7 @@ export function FormularioActividad({ casas, editar }: Props) {
       {campo('enlace', 'Enlace (opcional)', { type: 'url', max: 500, def: editar?.enlace })}
       <div className="sol-acc">
         {e.form && <p className="error" role="alert">{e.form}</p>}
-        <Link className="btn" href="/panel/actividades" scroll={false}>Cancelar</Link>
+        <Link className="btn" href="/panel/actividades" scroll={false}>Cancelar<Pendiente /></Link>
         <button className="btn btn-pri" disabled={enviando}>{editar ? 'Guardar cambios' : 'Crear actividad'}</button>
       </div>
     </form>
