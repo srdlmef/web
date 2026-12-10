@@ -69,7 +69,7 @@ export default async function Casa({ params, searchParams }: PageProps<'/casas/[
       </div>
       {c.solicitable && (
         <>
-          <section className="bloque"><h2>Ocupación</h2><MesGrid mes={mes} dias={dias} hoy={hoy} nav={nav} /></section>
+          <section className="bloque"><h2>Ocupación</h2><p className="nota">Toca un día libre para solicitarlo.</p><MesGrid mes={mes} dias={dias} hoy={hoy} nav={nav} enlace={(d) => `/casas/${c.slug}/solicitar?desde=${d}`} /></section>
           <section className="bloque">
             <h2>Fechas ocupadas</h2>
             {ocupaciones.length ? (

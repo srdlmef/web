@@ -108,7 +108,20 @@ test('la página pasa al cliente los días pendientes y ocupados, sin datos de c
   await db.insert(reservas).values({ ...reservaBase(c, dia(8), dia(8), 'aprobada'), contactoNombre: 'Luisa', contactoEmail: 'luisa@example.com' });
   const arbol = await Solicitar({ params: Promise.resolve({ slug: c.slug }), searchParams: Promise.resolve({}) } as never);
   const form = (arbol.props.children as { type: unknown; props: Record<string, unknown> }[]).find((n) => n?.type === FormularioSolicitud)!;
-  expect(Object.keys(form.props).sort()).toEqual(['casa', 'centros', 'dias', 'hoy', 'slug']);
+  expect(Object.keys(form.props).sort()).toEqual(['casa', 'centros', 'desde', 'dias', 'hoy', 'slug']);
   expect(form.props.dias).toEqual({ [dia(5)]: 'pendiente', [dia(6)]: 'pendiente', [dia(8)]: 'ocupado' });
   expect(JSON.stringify(form.props)).not.toMatch(/ana|luisa|example/i);
+});
+
+test('?desde preselecciona un día libre y se ignora si está ocupado o es inválido', async () => {
+  const c = await crearCasa();
+  await crearReservaPendiente({ casaId: c.id, desde: dia(5), hasta: dia(5) });
+  const desde = async (v: string) => {
+    const arbol = await Solicitar({ params: Promise.resolve({ slug: c.slug }), searchParams: Promise.resolve({ desde: v }) } as never);
+    return (arbol.props.children as { type: unknown; props: Record<string, unknown> }[]).find((n) => n?.type === FormularioSolicitud)!.props.desde;
+  };
+  expect(await desde(dia(3))).toBe(dia(3));
+  expect(await desde(dia(5))).toBeUndefined();
+  expect(await desde('2000-01-01')).toBeUndefined();
+  expect(await desde('basura')).toBeUndefined();
 });
