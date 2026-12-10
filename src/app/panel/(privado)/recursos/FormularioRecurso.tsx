@@ -2,6 +2,7 @@
 
 import { upload } from '@vercel/blob/client';
 import Link from 'next/link';
+import { Pendiente } from '@/components/Pendiente';
 import { useActionState, useRef, useState, useTransition } from 'react';
 import type { CategoriaRecurso, Recurso } from '@/db/esquema';
 import { conAviso, useAvisar } from '@/components/Avisos';
@@ -99,7 +100,7 @@ export function FormularioRecurso({ categorias, editar }: { categorias: Categori
       )}
       <div className="sol-acc">
         {e.form && <p className="error" role="alert">{e.form}</p>}
-        <Link className="btn" href="/panel/recursos" scroll={false}>Cancelar</Link>
+        <Link className="btn" href="/panel/recursos" scroll={false}>Cancelar<Pendiente /></Link>
         <button className="btn btn-pri" disabled={enviando || subiendo}>{subiendo ? 'Subiendo…' : editar ? 'Guardar cambios' : 'Crear recurso'}</button>
       </div>
     </form>

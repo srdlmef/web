@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Chip } from '@/components/Chip';
+import { Pendiente } from '@/components/Pendiente';
 import { MesGrid, type EstadoDia } from '@/components/MesGrid';
 import { casaPorSlug, ocupacionCasa } from '@/lib/consultas';
 import { diasAbiertos } from '@/lib/disponibilidad';
@@ -34,16 +35,16 @@ export default async function Casa({ params, searchParams }: PageProps<'/casas/[
   const nav = (
     <div className="mes-nav">
       {mes > actual
-        ? <Link className="btn-ico" href={`/casas/${c.slug}?mes=${mesSiguiente(mes, -1)}`} aria-label="Mes anterior">‹</Link>
+        ? <Link className="btn-ico" href={`/casas/${c.slug}?mes=${mesSiguiente(mes, -1)}`} aria-label="Mes anterior">‹<Pendiente /></Link>
         : <span className="btn-ico" aria-hidden="true" style={{ opacity: 0.3 }}>‹</span>}
       <strong>{fmtMes(mes)}</strong>
-      <Link className="btn-ico" href={`/casas/${c.slug}?mes=${mesSiguiente(mes, 1)}`} aria-label="Mes siguiente">›</Link>
+      <Link className="btn-ico" href={`/casas/${c.slug}?mes=${mesSiguiente(mes, 1)}`} aria-label="Mes siguiente">›<Pendiente /></Link>
     </div>
   );
 
   return (
     <>
-      <Link className="volver" href="/casas">‹ Casas</Link>
+      <Link className="volver" href="/casas">‹ Casas<Pendiente /></Link>
       <div className="cab casa-ficha-cab">
         <Chip casa={c} />
         <div>
@@ -63,7 +64,7 @@ export default async function Casa({ params, searchParams }: PageProps<'/casas/[
       )}
       <div className="accion">
         {c.solicitable
-          ? <Link className="btn btn-pri" href={`/casas/${c.slug}/solicitar`}>Solicitar fechas</Link>
+          ? <Link className="btn btn-pri" href={`/casas/${c.slug}/solicitar`}>Solicitar fechas<Pendiente /></Link>
           : c.urlExterna
             ? <a className="btn btn-pri" href={c.urlExterna} target="_blank" rel="noopener">Reservar en su web</a>
             : <span className="btn btn-off" aria-disabled="true">Enlace pendiente</span>}

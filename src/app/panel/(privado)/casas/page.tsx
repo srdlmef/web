@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Pendiente } from '@/components/Pendiente';
 import { asc } from 'drizzle-orm';
 import { AccionFila } from '@/components/AccionFila';
 import { Ico, EnlaceIcono, ICONO } from '@/components/IconosAccion';
@@ -35,7 +36,7 @@ export default async function PanelCasas({ searchParams }: PageProps<'/panel/cas
     <>
       <div className="panel-cab">
         <h2 className="grupo">Casas</h2>
-        <Link className="btn btn-corto btn-pri" href="/panel/casas?nuevo=1" scroll={false}>Nueva casa</Link>
+        <Link className="btn btn-corto btn-pri" href="/panel/casas?nuevo=1" scroll={false}>Nueva casa<Pendiente /></Link>
       </div>
       {lista.length
         ? (

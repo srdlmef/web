@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Pendiente } from '@/components/Pendiente';
 import { usePathname } from 'next/navigation';
 
 const SECCIONES = [
@@ -18,7 +19,7 @@ export function NavegacionPanel() {
     (href === '/panel' ? ruta === href || ruta.startsWith('/panel/solicitudes/') : ruta === href || ruta.startsWith(`${href}/`)) ? 'page' : undefined;
   return (
     <nav className="ptabs" aria-label="Panel">
-      {SECCIONES.map((s) => <Link key={s.href} className="ptab" href={s.href} aria-current={actual(s.href)}>{s.texto}</Link>)}
+      {SECCIONES.map((s) => <Link key={s.href} className="ptab" href={s.href} aria-current={actual(s.href)}>{s.texto}<Pendiente /></Link>)}
     </nav>
   );
 }

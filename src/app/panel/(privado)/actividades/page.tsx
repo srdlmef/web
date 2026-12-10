@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Pendiente } from '@/components/Pendiente';
 import { AccionFila } from '@/components/AccionFila';
 import { Ico, EnlaceIcono, ICONO } from '@/components/IconosAccion';
 import { ModalEdicion } from '@/components/ModalEdicion';
@@ -24,7 +25,7 @@ export default async function Actividades({ searchParams }: PageProps<'/panel/ac
     <>
       <div className="panel-cab">
         <h2 className="grupo">Actividades</h2>
-        <Link className="btn btn-corto btn-pri" href="/panel/actividades?nuevo=1" scroll={false}>Nueva actividad</Link>
+        <Link className="btn btn-corto btn-pri" href="/panel/actividades?nuevo=1" scroll={false}>Nueva actividad<Pendiente /></Link>
       </div>
       {lista.length
         ? (

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Pendiente } from '@/components/Pendiente';
 
 export const ICONO = {
   editar: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
@@ -15,5 +16,5 @@ export const ICONO = {
 export const Ico = ({ d }: { d: string }) => <svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
 
 export function EnlaceIcono({ href, etiqueta, d }: { href: string; etiqueta: string; d: string }) {
-  return <Link className="btn-icono" href={href} scroll={false} aria-label={etiqueta} title={etiqueta}><Ico d={d} /></Link>;
+  return <Link className="btn-icono" href={href} scroll={false} aria-label={etiqueta} title={etiqueta}><Ico d={d} /><Pendiente /></Link>;
 }

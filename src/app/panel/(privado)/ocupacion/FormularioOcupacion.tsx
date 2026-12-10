@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Pendiente } from '@/components/Pendiente';
 import { useActionState, useRef, useState } from 'react';
 import type { OcupacionPanel } from '@/lib/consultas';
 import { hoyMadrid, TIPOS } from '@/lib/fechas';
@@ -80,7 +81,7 @@ export function FormularioOcupacion({ casas, casaId, centros, editar }: Props) {
       )}
       <div className="sol-acc">
         {e.form && <p className="error" role="alert">{e.form}</p>}
-        <Link className="btn" href={casaId ? `/panel/ocupacion?casa=${casaId}` : '/panel/ocupacion'} scroll={false}>Cancelar</Link>
+        <Link className="btn" href={casaId ? `/panel/ocupacion?casa=${casaId}` : '/panel/ocupacion'} scroll={false}>Cancelar<Pendiente /></Link>
         {avisable
           ? <button type="button" className="btn btn-pri" disabled={enviando} onClick={() => dialogo.current?.showModal()}>Guardar cambios</button>
           : <button className="btn btn-pri" disabled={enviando}>{editar ? 'Guardar cambios' : 'Añadir'}</button>}

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Pendiente } from '@/components/Pendiente';
 import { notFound } from 'next/navigation';
 import { casaPorSlug, centrosActivos, estadoDias } from '@/lib/consultas';
 import { diasAbiertos } from '@/lib/disponibilidad';
@@ -25,7 +26,7 @@ export default async function Solicitar({ params, searchParams }: PageProps<'/ca
 
   return (
     <>
-      <Link className="volver" href={`/casas/${c.slug}`}>‹ {c.nombre}</Link>
+      <Link className="volver" href={`/casas/${c.slug}`}>‹ {c.nombre}<Pendiente /></Link>
       <div className="cab">
         <h1>Solicitar {c.nombre}</h1>
         <p className="sub">La responsable de la delegación confirmará si es posible. Mientras, esas fechas aparecerán como pendientes.</p>

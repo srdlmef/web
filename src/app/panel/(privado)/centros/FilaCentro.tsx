@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Pendiente } from '@/components/Pendiente';
 import { useActionState, useEffect, useState } from 'react';
 import { AccionFila } from '@/components/AccionFila';
 import { Ico, ICONO } from '@/components/IconosAccion';
@@ -29,7 +30,7 @@ export function FormularioCentro({ centro, alTerminar }: { centro?: Centro; alTe
         {e.form && <p className="error" role="alert">{e.form}</p>}
         {centro
           ? <button type="button" className="btn btn-corto" onClick={alTerminar}>Cancelar</button>
-          : <Link className="btn" href="/panel/centros" scroll={false}>Cancelar</Link>}
+          : <Link className="btn" href="/panel/centros" scroll={false}>Cancelar<Pendiente /></Link>}
         <button className="btn btn-corto btn-pri" disabled={enviando}>{centro ? 'Guardar' : 'Crear centro'}</button>
       </div>
     </form>

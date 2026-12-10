@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Pendiente } from '@/components/Pendiente';
 import { Chip } from '@/components/Chip';
 import { buscarCasas, zonas, type CasaPublica } from '@/lib/consultas';
 import { leerFiltrosCasas, PLAZAS_OPCIONES } from '@/lib/filtros-casas';
@@ -12,7 +13,7 @@ function Tarjeta({ c }: { c: CasaPublica }) {
   return (
     <li className={`casa${c.solicitable ? '' : ' casa-ext'}`}>
       <Link className="casa-link" href={`/casas/${c.slug}`}>
-        <span className="casa-cab"><Chip casa={c} /><span className="casa-nom">{c.nombre}</span></span>
+        <span className="casa-cab"><Chip casa={c} /><span className="casa-nom">{c.nombre}</span><Pendiente /></span>
         <span className="casa-meta">{[c.lugar, c.zona].filter(Boolean).join(', ')}{c.plazas ? ` · ${c.plazas} plazas` : ''}</span>
       </Link>
     </li>
@@ -55,7 +56,7 @@ export default async function Casas({ searchParams }: PageProps<'/casas'>) {
       {rango && (
         <p className="resumen">
           {lista.solicitables.length === 1 ? '1 casa libre' : `${lista.solicitables.length} casas libres`} del {fmtRango(desde, desde)} al {fmtRango(hasta, hasta)}.{' '}
-          <Link href={`/casas?zona=${encodeURIComponent(zona)}&plazas=${plazas}`}>Quitar fechas</Link>
+          <Link href={`/casas?zona=${encodeURIComponent(zona)}&plazas=${plazas}`}>Quitar fechas<Pendiente /></Link>
         </p>
       )}
       <h2 className="grupo">Se solicitan por esta web</h2>
