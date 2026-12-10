@@ -3,10 +3,23 @@ import { db, pool } from '@/db';
 import { reservas } from '@/db/esquema';
 import { guardarActividad } from '@/lib/reservas';
 import { buscarCasas, casaPorSlug, diasBloqueados, estadoDias, ocupacionCasa, zonas } from '@/lib/consultas';
-import { crearCasa, crearReservaPendiente, limpiarBD, reservaBase } from '../helpers/bd';
+import { abrirDias, crearCasa as crearCasaBase, crearReservaPendiente, limpiarBD, reservaBase } from '../helpers/bd';
 
 beforeEach(limpiarBD);
 afterAll(() => pool.end());
+
+const crearCasa = async (p: Parameters<typeof crearCasaBase>[0] = {}) => {
+  const c = await crearCasaBase(p);
+  await abrirDias(c.id, '2026-12-01', '2027-03-31');
+  return c;
+};
+
+test('una casa sin todos los días abiertos no sale como libre', async () => {
+  const c = await crearCasaBase();
+  await abrirDias(c.id, '2027-03-05', '2027-03-06');
+  expect((await buscarCasas({ desde: '2027-03-05', hasta: '2027-03-07' })).solicitables).toHaveLength(0);
+  expect((await buscarCasas({ desde: '2027-03-05', hasta: '2027-03-06' })).solicitables).toHaveLength(1);
+});
 
 test('una aprobada 15-17 ene saca la casa de solicitables para 17-18 y no para 18-19', async () => {
   const c = await crearCasa();

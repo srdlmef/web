@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
-  boolean, check, date, integer, pgEnum, pgTable, serial, text, timestamp, varchar,
+  boolean, check, date, integer, pgEnum, pgTable, primaryKey, serial, text, timestamp, varchar,
 } from 'drizzle-orm/pg-core';
 
 export const organizaEnum = pgEnum('organiza', ['delegacion', 'otro']);
@@ -67,6 +67,11 @@ export const reservas = pgTable('reservas', {
   claveImport: text('clave_import').unique(),
 }, (t) => [check('reservas_desde_hasta', sql`${t.desde} <= ${t.hasta}`)]);
 
+export const disponibilidad = pgTable('disponibilidad', {
+  casaId: integer('casa_id').notNull().references(() => casas.id, { onDelete: 'cascade' }),
+  dia: date('dia', { mode: 'string' }).notNull(),
+}, (t) => [primaryKey({ columns: [t.casaId, t.dia] })]);
+
 export const categoriasRecurso = pgTable('categorias_recurso', {
   id: serial('id').primaryKey(),
   nombre: text('nombre').notNull(),
@@ -98,6 +103,7 @@ export type Actividad = typeof actividades.$inferSelect;
 export type NuevaActividad = typeof actividades.$inferInsert;
 export type Reserva = typeof reservas.$inferSelect;
 export type NuevaReserva = typeof reservas.$inferInsert;
+export type Disponibilidad = typeof disponibilidad.$inferSelect;
 export type CategoriaRecurso = typeof categoriasRecurso.$inferSelect;
 export type NuevaCategoriaRecurso = typeof categoriasRecurso.$inferInsert;
 export type Recurso = typeof recursos.$inferSelect;

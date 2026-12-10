@@ -141,6 +141,7 @@ button.d:disabled { cursor: not-allowed; }
 a.d { color: inherit; text-decoration: none; cursor: pointer; }
 a.d-libre:hover { background: var(--sel-range); }
 .d-pasado { color: var(--muted); opacity: .45; }
+.d-cerr { color: var(--muted); background: var(--surface-2); text-decoration: line-through; }
 .d-libre { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 .d-ocup { background: var(--ocup-bg); color: var(--ocup-ink); text-decoration: line-through; text-decoration-thickness: 1.5px; }
 .d-pend { background: var(--pend-bg); color: var(--pend-ink); outline: 2px dashed var(--pend-ink); outline-offset: -5px; }
@@ -152,6 +153,7 @@ a.d-libre:hover { background: var(--sel-range); }
 .lg-ocup { background: var(--ocup-bg); }
 .lg-pend { background: var(--pend-bg); outline: 1.5px dashed var(--pend-ink); outline-offset: -1.5px; }
 .lg-libre { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.lg-cerr { background: var(--surface-2); }
 .rango { margin: 12px 0 0; font-weight: 500; }
 .rango-ok { color: var(--ok-ink, var(--ink)); }
 #fsol .btn-ancho { margin-top: 24px; }
@@ -309,6 +311,7 @@ button.rec-acc { background: none; border: 0; padding: 0; font: inherit; font-we
 .lg-ocup { background: var(--danger); border-radius: 50%; }
 .lg-pend { background: transparent; outline: none; border: 1.5px dashed var(--stamp-red); border-radius: 50%; }
 .lg-libre { border-radius: 50%; }
+.lg-cerr { border-radius: 50%; }
 .d.sel-ext { background: var(--accent); }
 
 .casa-link { box-shadow: 0 1px 2px rgb(24 33 74 / .06); }

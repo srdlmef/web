@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { claveFila, clasificar, normalizarCentro, normalizarTipo, serialAIso, type FilaExcel } from '../../scripts/excel';
+import { sumarDias } from '@/lib/fechas';
+import { claveFila, clasificar, diasDisponibles, normalizarCentro, normalizarTipo, serialAIso, type FilaExcel } from '../../scripts/excel';
 
 const fila = (p: Partial<FilaExcel> = {}): FilaExcel => ({
   inicio: '2026-09-11', fin: '2026-09-13', actividad: 'Curso de Retiro sr', tipo: 'Curso de Retiro',
@@ -69,4 +70,30 @@ describe('clasificar', () => {
 
 it('claveFila', () => {
   expect(claveFila(fila({ asociacion: 'ZBN' }))).toBe('xlsx:2026-09-11:2026-09-13:Los Fresnos:ZBN');
+});
+
+describe('diasDisponibles', () => {
+  const semana = (casa: string, lunes: string, n = 7) => Array.from({ length: n }, (_, i) => ({ casa, dia: sumarDias(lunes, i) }));
+  it('en Los Fresnos y Azuqueca un fin de semana del Excel abre su semana entera (lunes a domingo)', () => {
+    expect(diasDisponibles([fila({ inicio: '2026-12-18', fin: '2026-12-20', actividad: '', tipo: '', asociacion: '', estado: '', lugar: 'Azuqueca' })]))
+      .toEqual(semana('azuqueca', '2026-12-14'));
+  });
+  it('un puente de viernes a martes abre su semana y solo lunes y martes de la siguiente', () => {
+    expect(diasDisponibles([fila({ inicio: '2026-12-04', fin: '2026-12-08' })])).toEqual(semana('los-fresnos', '2026-11-30', 9));
+  });
+  it('la semana siguiente al puente se abre entera si su fin de semana está en el Excel', () => {
+    expect(diasDisponibles([fila({ inicio: '2026-12-04', fin: '2026-12-08' }), fila({ inicio: '2026-12-11', fin: '2026-12-13', estado: '' })]))
+      .toEqual(semana('los-fresnos', '2026-11-30', 14));
+  });
+  it('en Molino Pb solo abre los días del Excel', () => {
+    expect(diasDisponibles([fila({ inicio: '2027-03-19', fin: '2027-03-21', actividad: '', lugar: 'Molino Pb', estado: '', observaciones: 'Semana Santa' })]))
+      .toEqual(semana('molino-pb', '2027-03-19', 3));
+  });
+  it('no repite días cuando dos filas caen en la misma semana', () => {
+    expect(diasDisponibles([fila({ inicio: '2026-09-11', fin: '2026-09-13' }), fila({ inicio: '2026-09-12', fin: '2026-09-12', estado: '' })]))
+      .toEqual(semana('los-fresnos', '2026-09-07'));
+  });
+  it('ignora anuladas, casas no solicitables y casas desconocidas', () => {
+    expect(diasDisponibles([fila({ estado: 'Anulado' }), fila({ lugar: 'Torreciudad' }), fila({ lugar: 'Narnia' })])).toEqual([]);
+  });
 });

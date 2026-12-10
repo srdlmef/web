@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { esFechaValida, rangoLibre, sumarDias, TIPOS } from './fechas';
+import { esFechaValida, rangoAbierto, rangoLibre, sumarDias, TIPOS } from './fechas';
 
 export type DatosSolicitud = {
   casaSlug: string;
@@ -30,6 +30,7 @@ export const MENSAJES = {
   tipo: 'Elige el tipo de actividad.',
   pasado: 'No se pueden pedir días pasados.',
   ocupado: 'Esas fechas cruzan días ocupados o pendientes.',
+  cerrado: 'Esas fechas incluyen días en que la casa no está disponible.',
   choque: 'Alguien acaba de pedir esas fechas; elige otras.',
   centroOtro: 'Escribe el nombre del centro.',
   tipoOtro: 'Escribe qué tipo de actividad es.',
@@ -66,7 +67,7 @@ type Errores = Partial<Record<keyof DatosSolicitud, string>>;
 
 export function validarSolicitud(
   d: DatosSolicitud,
-  ctx: { hoy: string; bloqueados: Set<string> },
+  ctx: { hoy: string; bloqueados: Set<string>; abiertos: Set<string> },
 ): { ok: true; valor: SolicitudValida } | { ok: false; errores: Errores } {
   const r = esquema.safeParse(d);
   const errores: Errores = {};
@@ -82,6 +83,7 @@ export function validarSolicitud(
     else if (desde < ctx.hoy) errores.desde = MENSAJES.pasado;
     else if (hasta > sumarDias(desde, 30)) errores.desde = MENSAJES.largo;
     else if (!rangoLibre(desde, hasta, ctx.bloqueados)) errores.desde = MENSAJES.ocupado;
+    else if (!rangoAbierto(desde, hasta, ctx.abiertos)) errores.desde = MENSAJES.cerrado;
   }
   if (!r.success || Object.keys(errores).length) return { ok: false, errores };
   const v = r.data;

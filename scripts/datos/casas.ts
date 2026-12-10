@@ -16,7 +16,7 @@ export const CASAS = [
     plazas: 54, solicitable: true, orden: 2, contacto: '921 48 90 59',
     descripcion: 'Horario: desayuno a las 9:45, comida a las 14:00, merienda desde las 16:00 y cena a las 20:45. Hay que llevar sábanas.',
   },
-  { slug: 'airaga', nombre: 'Airaga', codigo: 'AI', color: '#6b4fa0', zona: 'Canarias', lugar: '', solicitable: true, orden: 3 },
+  { slug: 'airaga', nombre: 'Airaga', codigo: 'AI', color: '#6b4fa0', zona: 'Canarias', lugar: '', solicitable: true, visible: false, orden: 3 },
   {
     slug: 'torreciudad', nombre: 'Torreciudad', codigo: 'TC', color: '#6d5640', zona: 'Huesca', lugar: 'Secastilla',
     solicitable: false, urlExterna: 'https://torreciudad.org', orden: 4, contacto: '974 304 025',

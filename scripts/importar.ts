@@ -3,12 +3,12 @@ import { basename, extname, join } from 'node:path';
 import ExcelJS from 'exceljs';
 import { and, eq } from 'drizzle-orm';
 import { db, pool } from '@/db';
-import { actividades, casas, categoriasRecurso, centros, recursos, reservas } from '@/db/esquema';
+import { actividades, casas, categoriasRecurso, centros, disponibilidad, recursos, reservas } from '@/db/esquema';
 import { esChoque, guardarActividad } from '@/lib/reservas';
 import { subirFichero } from '@/lib/subidas';
 import { CASAS } from './datos/casas';
 import { CATEGORIAS, RECURSOS } from './datos/recursos';
-import { CENTROS_OFICIALES, claveFila, clasificar, serialAIso, type FilaExcel } from './excel';
+import { CENTROS_OFICIALES, claveFila, clasificar, diasDisponibles, serialAIso, type FilaExcel } from './excel';
 
 export type Resumen = {
   filas: number;
@@ -18,6 +18,7 @@ export type Resumen = {
   choques: string[];
   aRevisar: string[];
   recursos: { subidos: string[]; sinSubir: string[] };
+  disponibilidad: number;
 };
 
 export const CARPETA_RECURSOS = '.import/recursos';
@@ -102,12 +103,12 @@ export async function importar(ruta: string, carpeta = CARPETA_RECURSOS): Promis
   const filas = (await leerFilas(ruta)).map((f) => ({ f, c: clasificar(f) }));
   const resumen: Resumen = {
     filas: filas.length, nuevas: { reservas: 0, actividades: 0 }, existentes: 0, saltadas: {}, choques: [], aRevisar: [],
-    recursos: { subidos: [], sinSubir: [] },
+    recursos: { subidos: [], sinSubir: [] }, disponibilidad: 0,
   };
 
   await db.insert(casas).values(CASAS).onConflictDoNothing({ target: casas.slug });
   await db.insert(centros).values(CENTROS_OFICIALES.map((nombre) => ({ nombre }))).onConflictDoNothing({ target: centros.nombre });
-  const casaDe = new Map((await db.select({ id: casas.id, slug: casas.slug, nombre: casas.nombre }).from(casas)).map((c) => [c.slug, c]));
+  const casaDe = new Map((await db.select({ id: casas.id, slug: casas.slug, nombre: casas.nombre, solicitable: casas.solicitable }).from(casas)).map((c) => [c.slug, c]));
   const idCentro = new Map((await db.select({ id: centros.id, nombre: centros.nombre }).from(centros)).map((c) => [c.nombre, c.id]));
 
   for (const { f, c } of filas) {
@@ -140,6 +141,14 @@ export async function importar(ruta: string, carpeta = CARPETA_RECURSOS): Promis
     }
   }
 
+  const conDias = new Set((await db.selectDistinct({ casaId: disponibilidad.casaId }).from(disponibilidad)).map((r) => r.casaId));
+  // only seed houses with no availability yet, so a re-import never reopens days closed in the panel
+  const dias = diasDisponibles(filas.map(({ f }) => f)).flatMap(({ casa, dia }) => {
+    const c = casaDe.get(casa);
+    return c?.solicitable && !conDias.has(c.id) ? [{ casaId: c.id, dia }] : [];
+  });
+  if (dias.length) resumen.disponibilidad = (await db.insert(disponibilidad).values(dias).onConflictDoNothing().returning({ dia: disponibilidad.dia })).length;
+
   await importarRecursos(resumen.recursos, carpeta);
   return resumen;
 }
@@ -150,6 +159,7 @@ function imprimir(r: Resumen) {
   console.log(`Filas con fecha: ${r.filas}`);
   console.log(`Nuevas: ${r.nuevas.reservas} reservas, ${r.nuevas.actividades} actividades. Ya estaban: ${r.existentes}.`);
   console.log(`Saltadas: ${Object.entries(r.saltadas).map(([k, n]) => `${k} ${n}`).join(', ') || 'ninguna'}`);
+  console.log(`Días disponibles nuevos: ${r.disponibilidad}`);
   lista('Choques', r.choques);
   lista('A revisar', r.aRevisar);
   lista('Recursos subidos a Blob', r.recursos.subidos);

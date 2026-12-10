@@ -7,6 +7,8 @@ import { ModalEdicion } from '@/components/ModalEdicion';
 import { db } from '@/db';
 import { casas } from '@/db/esquema';
 import { leerId, requireAdmin } from '@/lib/admin';
+import { ultimosDiasAbiertos } from '@/lib/disponibilidad';
+import { fmtLargo, hoyMadrid } from '@/lib/fechas';
 import { moverCasaAccion, ocultarCasaAccion, quitarFotoCasaAccion } from './acciones';
 import { FormularioCasa } from './FormularioCasa';
 import { FormularioFoto } from './FormularioFoto';
@@ -23,7 +25,8 @@ function colorLibre(usados: string[]) {
 export default async function PanelCasas({ searchParams }: PageProps<'/panel/casas'>) {
   await requireAdmin('/panel/casas');
   const p = await searchParams;
-  const lista = await db.select().from(casas).orderBy(asc(casas.orden), asc(casas.nombre));
+  const [lista, ultimos] = await Promise.all([db.select().from(casas).orderBy(asc(casas.orden), asc(casas.nombre)), ultimosDiasAbiertos()]);
+  const hoy = hoyMadrid();
   const editarId = leerId(typeof p.editar === 'string' ? p.editar : '');
   const editar = lista.find((c) => c.id === editarId);
   const nuevo = p.nuevo === '1';
@@ -47,6 +50,9 @@ export default async function PanelCasas({ searchParams }: PageProps<'/panel/cas
                 <div className="sol-tags">
                   <span className={`tag ${c.visible ? 'tag-ocup' : 'tag-pend'}`}>{c.visible ? 'Visible' : 'Oculta'}</span>
                   <span className="tag tag-ocup">{c.solicitable ? 'Se solicita por esta web' : 'Reserva en su web'}</span>
+                  {c.solicitable && (ultimos[c.id] >= hoy
+                    ? <span className="tag tag-ocup">Disponible hasta el {fmtLargo(ultimos[c.id])}</span>
+                    : <span className="tag tag-pend">Sin días disponibles</span>)}
                 </div>
                 <p className="sol-det">{[c.lugar, c.zona].filter(Boolean).join(', ')}{c.plazas ? ` · ${c.plazas} plazas` : ''}</p>
                 {c.fotos.map((f) => (
@@ -60,6 +66,7 @@ export default async function PanelCasas({ searchParams }: PageProps<'/panel/cas
                 <div className="sol-iconos">
                   <AccionFila accion={moverCasaAccion} campos={{ id: c.id, direccion: 'arriba' }} texto={<Ico d={ICONO.subir} />} etiqueta="Subir" icono />
                   <AccionFila accion={moverCasaAccion} campos={{ id: c.id, direccion: 'abajo' }} texto={<Ico d={ICONO.bajar} />} etiqueta="Bajar" icono />
+                  {c.solicitable && <EnlaceIcono href={`/panel/casas/${c.id}/disponibilidad`} etiqueta="Disponibilidad" d={ICONO.disponibilidad} />}
                   <EnlaceIcono href={`/panel/casas?editar=${c.id}`} etiqueta="Editar" d={ICONO.editar} />
                   <AccionFila accion={ocultarCasaAccion} campos={{ id: c.id, visible: String(!c.visible) }} texto={<Ico d={c.visible ? ICONO.ocultar : ICONO.mostrar} />} etiqueta={c.visible ? 'Ocultar' : 'Mostrar'} exito={c.visible ? 'Casa ocultada' : 'Casa visible'} icono />
                 </div>

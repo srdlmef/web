@@ -1,3 +1,4 @@
+import { diasEntre, sumarDias } from '../src/lib/fechas';
 import { CASAS } from './datos/casas';
 
 export type FilaExcel = {
@@ -57,4 +58,26 @@ export function clasificar(f: FilaExcel): Clasificacion {
   }
   if (estado !== 'Confirmado') throw new Error(`Reserva sin confirmar en la fila ${JSON.stringify(f)}`);
   return { accion: 'reserva', casa, tipoActividad: normalizarTipo(f.tipo), centro: normalizarCentro(f.asociacion) };
+}
+
+const SEMANA_COMPLETA = ['los-fresnos', 'azuqueca'];
+
+// a weekend day (Fri–Sun) opens its whole Mon–Sun week; other days open only themselves
+const semanaDe = (dia: string) => {
+  const desdeLunes = (new Date(`${dia}T00:00:00Z`).getUTCDay() + 6) % 7;
+  if (desdeLunes < 4) return [dia];
+  const lunes = sumarDias(dia, -desdeLunes);
+  return diasEntre(lunes, sumarDias(lunes, 6));
+};
+
+export function diasDisponibles(filas: FilaExcel[]): { casa: string; dia: string }[] {
+  const vistos = new Set<string>();
+  return filas.flatMap((f) => {
+    const casa = CASAS.find((c) => c.solicitable && plano(c.nombre) === plano(f.lugar));
+    if (!casa || f.estado.trim() === 'Anulado') return [];
+    const dias = diasEntre(f.inicio, f.fin);
+    return (SEMANA_COMPLETA.includes(casa.slug) ? dias.flatMap(semanaDe) : dias)
+      .filter((dia) => !vistos.has(`${casa.slug}:${dia}`) && vistos.add(`${casa.slug}:${dia}`))
+      .map((dia) => ({ casa: casa.slug, dia }));
+  });
 }
