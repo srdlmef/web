@@ -2,8 +2,6 @@
 
 Web de la delegación para consultar el calendario de las casas, pedir fechas y gestionar reservas, actividades y recursos desde un panel privado. Next.js, Postgres (Neon), Auth.js con Google, Vercel Blob y correo por Gmail.
 
-Para desplegarla desde cero: [docs/puesta-en-marcha.md](docs/puesta-en-marcha.md).
-
 ## Cuentas
 
 Todas son de **srdlmef** (`srdlmef@gmail.com`):
