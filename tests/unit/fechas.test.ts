@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  diasDelRango,
   diasEntre,
   esFechaValida,
   fmtLargo,
@@ -7,6 +8,7 @@ import {
   fmtRango,
   hoyMadrid,
   mesSiguiente,
+  rangoAbierto,
   rangoLibre,
   semanasDelMes,
   solapan,
@@ -67,5 +69,25 @@ describe('esFechaValida', () => {
     expect(esFechaValida('2027-02-28')).toBe(true);
     expect(esFechaValida('2028-02-29')).toBe(true);
     for (const f of ['2027-02-31', '2027-13-01', '2027-2-3', 'abc', '']) expect(esFechaValida(f)).toBe(false);
+  });
+});
+
+describe('diasDelRango', () => {
+  it('fines de semana son viernes, sábado y domingo', () => {
+    expect(diasDelRango('2027-03-01', '2027-03-14', 'finde')).toEqual(['2027-03-05', '2027-03-06', '2027-03-07', '2027-03-12', '2027-03-13', '2027-03-14']);
+  });
+  it('entre semana es de lunes a jueves', () => {
+    expect(diasDelRango('2027-03-01', '2027-03-07', 'entre')).toEqual(['2027-03-01', '2027-03-02', '2027-03-03', '2027-03-04']);
+  });
+  it('rango al revés da vacío', () => {
+    expect(diasDelRango('2027-03-02', '2027-03-01', 'todos')).toEqual([]);
+  });
+});
+
+describe('rangoAbierto', () => {
+  it('exige que todos los días estén abiertos', () => {
+    const a = new Set(['2027-03-05', '2027-03-06']);
+    expect(rangoAbierto('2027-03-05', '2027-03-06', a)).toBe(true);
+    expect(rangoAbierto('2027-03-05', '2027-03-07', a)).toBe(false);
   });
 });

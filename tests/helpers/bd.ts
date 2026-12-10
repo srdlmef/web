@@ -1,11 +1,12 @@
 import { sql } from 'drizzle-orm';
 import { db } from '@/db';
+import { diasEntre } from '@/lib/fechas';
 import {
-  casas, categoriasRecurso, centros, recursos, reservas, type NuevoRecurso, type Casa, type Centro, type NuevaCasa, type NuevaReserva, type Reserva,
+  casas, categoriasRecurso, centros, disponibilidad, recursos, reservas, type NuevoRecurso, type Casa, type Centro, type NuevaCasa, type NuevaReserva, type Reserva,
 } from '@/db/esquema';
 
 export async function limpiarBD() {
-  await db.execute(sql`TRUNCATE casas, centros, actividades, reservas, categorias_recurso, recursos, intentos_solicitud RESTART IDENTITY CASCADE`);
+  await db.execute(sql`TRUNCATE casas, disponibilidad, centros, actividades, reservas, categorias_recurso, recursos, intentos_solicitud RESTART IDENTITY CASCADE`);
 }
 
 let n = 0;
@@ -48,4 +49,8 @@ export async function crearRecurso(categoria: string, p: Partial<NuevoRecurso> =
     categoriaId: c.id, titulo: 'Recurso', tipo: 'pdf', url: 'https://example.com/a.pdf', ...p,
   }).returning();
   return { categoria: c, recurso: r };
+}
+
+export async function abrirDias(casaId: number, desde: string, hasta: string) {
+  await db.insert(disponibilidad).values(diasEntre(desde, hasta).map((dia) => ({ casaId, dia }))).onConflictDoNothing();
 }

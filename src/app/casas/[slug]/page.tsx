@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { Chip } from '@/components/Chip';
 import { MesGrid, type EstadoDia } from '@/components/MesGrid';
 import { casaPorSlug, ocupacionCasa } from '@/lib/consultas';
+import { diasAbiertos } from '@/lib/disponibilidad';
 import { diasEntre, fmtMes, fmtRango, hoyMadrid, mesSiguiente } from '@/lib/fechas';
 
 export const dynamic = 'force-dynamic';
@@ -24,7 +25,7 @@ export default async function Casa({ params, searchParams }: PageProps<'/casas/[
   const actual = hoy.slice(0, 7);
   const pedido = typeof q.mes === 'string' && MES.test(q.mes) ? q.mes : actual;
   const mes = pedido < actual ? actual : pedido;
-  const ocupaciones = c.solicitable ? await ocupacionCasa(c.id, hoy, '9999-12-31') : [];
+  const [ocupaciones, abiertos] = c.solicitable ? await Promise.all([ocupacionCasa(c.id, hoy, '9999-12-31'), diasAbiertos(c.id, hoy)]) : [[], []];
   const dias: Record<string, EstadoDia> = {};
   for (const o of ocupaciones) {
     for (const d of diasEntre(o.desde, o.hasta)) if (d.startsWith(mes) && dias[d] !== 'ocupado') dias[d] = o.pendiente ? 'pendiente' : 'ocupado';
@@ -69,7 +70,7 @@ export default async function Casa({ params, searchParams }: PageProps<'/casas/[
       </div>
       {c.solicitable && (
         <>
-          <section className="bloque"><h2>Ocupación</h2><p className="nota">Toca un día libre para solicitarlo.</p><MesGrid mes={mes} dias={dias} hoy={hoy} nav={nav} enlace={(d) => `/casas/${c.slug}/solicitar?desde=${d}`} /></section>
+          <section className="bloque"><h2>Ocupación</h2><p className="nota">Toca un día libre para solicitarlo.</p><MesGrid mes={mes} dias={dias} abiertos={new Set(abiertos)} hoy={hoy} nav={nav} enlace={(d) => `/casas/${c.slug}/solicitar?desde=${d}`} /></section>
           <section className="bloque">
             <h2>Fechas ocupadas</h2>
             {ocupaciones.length ? (

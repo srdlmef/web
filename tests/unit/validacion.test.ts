@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { diasEntre } from '@/lib/fechas';
 import { MENSAJES, validarSolicitud, type DatosSolicitud } from '@/lib/validacion';
 
-const ctx = { hoy: '2026-12-04', bloqueados: new Set<string>() };
+const ctx = { hoy: '2026-12-04', bloqueados: new Set<string>(), abiertos: new Set(diasEntre('2026-12-01', '2027-02-28')) };
 const base: DatosSolicitud = {
   casaSlug: 'casa-1',
   desde: '2026-12-10',
@@ -59,8 +60,14 @@ describe('validarSolicitud', () => {
   });
 
   it('rango con día bloqueado', () => {
-    const c = { hoy: ctx.hoy, bloqueados: new Set(['2026-12-11']) };
+    const c = { ...ctx, bloqueados: new Set(['2026-12-11']) };
     expect(err({ desde: '2026-12-10', hasta: '2026-12-12' }, c).desde).toBe(MENSAJES.ocupado);
+  });
+
+  it('rango con un día no disponible', () => {
+    const c = { ...ctx, abiertos: new Set(['2027-03-05', '2027-03-06', '2027-03-07']) };
+    expect(err({ desde: '2027-03-05', hasta: '2027-03-08' }, c).desde).toBe(MENSAJES.cerrado);
+    expect(validarSolicitud({ ...base, desde: '2027-03-05', hasta: '2027-03-07' }, c).ok).toBe(true);
   });
 
   it('hasta anterior a desde', () => {

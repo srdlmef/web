@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import ExcelJS from 'exceljs';
 import { count, eq } from 'drizzle-orm';
 import { db, pool } from '@/db';
-import { actividades, casas, categoriasRecurso, centros, recursos, reservas } from '@/db/esquema';
+import { actividades, casas, categoriasRecurso, centros, disponibilidad, recursos, reservas } from '@/db/esquema';
 import { importar } from '../../scripts/importar';
 import { RECURSOS } from '../../scripts/datos/recursos';
 import { limpiarBD } from '../helpers/bd';
@@ -40,7 +40,7 @@ async function excel(filas: unknown[][]) {
 }
 
 const cuentas = async () => Object.fromEntries(await Promise.all(
-  Object.entries({ reservas, actividades, casas, centros, categoriasRecurso, recursos })
+  Object.entries({ reservas, actividades, casas, centros, categoriasRecurso, recursos, disponibilidad })
     .map(async ([k, t]) => [k, (await db.select({ n: count() }).from(t))[0].n]),
 ));
 
@@ -56,15 +56,15 @@ test('importar dos veces deja las mismas cuentas', async () => {
   const r1 = await importar(ruta, dir);
   const despues1 = await cuentas();
   expect(r1).toMatchObject({
-    filas: 6, nuevas: { reservas: 2, actividades: 2 }, existentes: 0,
+    filas: 6, nuevas: { reservas: 2, actividades: 2 }, existentes: 0, disponibilidad: 12,
     saltadas: { hueco: 1, anulado: 1 }, choques: [],
     aRevisar: ['Jornadas Universitarias (Molino Pb, 2027-02-12 – 2027-02-14)'],
   });
   expect(r1.recursos.sinSubir).toHaveLength(FICHEROS);
-  expect(despues1).toMatchObject({ reservas: 3, actividades: 2, casas: 8, centros: 12, categoriasRecurso: 5, recursos: ENLACES });
+  expect(despues1).toMatchObject({ reservas: 3, actividades: 2, casas: 8, centros: 12, categoriasRecurso: 5, recursos: ENLACES, disponibilidad: 12 });
 
   const r2 = await importar(ruta, dir);
-  expect(r2).toMatchObject({ nuevas: { reservas: 0, actividades: 0 }, existentes: 4, choques: [] });
+  expect(r2).toMatchObject({ nuevas: { reservas: 0, actividades: 0 }, existentes: 4, choques: [], disponibilidad: 0 });
   expect(await cuentas()).toEqual(despues1);
 
   const [dlnf] = await db.select().from(reservas).where(eq(reservas.centroOtro, 'dlnf'));
@@ -72,6 +72,15 @@ test('importar dos veces deja las mismas cuentas', async () => {
   const [zbn] = await db.select({ centro: centros.nombre }).from(reservas).innerJoin(centros, eq(centros.id, reservas.centroId));
   expect(zbn.centro).toBe('Zurbarán');
   expect(await db.select().from(reservas).where(eq(reservas.origen, 'actividad'))).toHaveLength(1);
+});
+
+test('reimportar no reabre días que la responsable cerró', async () => {
+  const ruta = await excel([[46279, 46281, null, null, 'Los Fresnos', null, null, null]]);
+  await importar(ruta, dir);
+  await db.delete(disponibilidad).where(eq(disponibilidad.dia, '2026-09-15'));
+  const r = await importar(ruta, dir);
+  expect(r.disponibilidad).toBe(0);
+  expect(await db.select().from(disponibilidad)).toHaveLength(2);
 });
 
 test('con token sube el PDF local y crea el recurso con la URL de Blob', async () => {

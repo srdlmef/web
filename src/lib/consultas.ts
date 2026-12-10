@@ -1,7 +1,7 @@
-import { and, asc, desc, eq, gte, inArray, isNull, lte, ne, notExists, or, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNull, lte, ne, notExists, or, sql, type SQL } from 'drizzle-orm';
 import { db } from '@/db';
 import { diasEntre, hoyMadrid } from '@/lib/fechas';
-import { actividades, casas, categoriasRecurso, centros, recursos, reservas, type EstadoReserva } from '@/db/esquema';
+import { actividades, casas, categoriasRecurso, centros, disponibilidad, recursos, reservas, type EstadoReserva } from '@/db/esquema';
 
 export type CasaResumen = { slug: string; nombre: string; codigo: string; color: string; solicitable: boolean };
 
@@ -104,8 +104,11 @@ export async function buscarCasas(f: { zona?: string; plazas?: number; desde?: s
     ? notExists(db.select({ x: reservas.id }).from(reservas)
       .where(and(eq(reservas.casaId, casas.id), activa, lte(reservas.desde, f.hasta), gte(reservas.hasta, f.desde))))
     : undefined;
+  const abierta: SQL | undefined = f.desde && f.hasta
+    ? sql`(select count(*) from ${disponibilidad} where ${disponibilidad.casaId} = ${casas.id} and ${disponibilidad.dia} between ${f.desde} and ${f.hasta}) = (${f.hasta}::date - ${f.desde}::date + 1)`
+    : undefined;
   const [solicitables, otras] = await Promise.all([
-    db.select(publica).from(casas).where(and(...comunes, eq(casas.solicitable, true), libre)).orderBy(...ordenCasas),
+    db.select(publica).from(casas).where(and(...comunes, eq(casas.solicitable, true), libre, abierta)).orderBy(...ordenCasas),
     db.select(publica).from(casas).where(and(...comunes, eq(casas.solicitable, false))).orderBy(...ordenCasas),
   ]);
   return { solicitables, otras };

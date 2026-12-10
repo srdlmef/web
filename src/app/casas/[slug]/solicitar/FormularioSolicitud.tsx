@@ -8,12 +8,13 @@ import { datosDeFormulario, MENSAJES, validarSolicitud } from '@/lib/validacion'
 import { solicitar, type EstadoFormulario } from './acciones';
 import { SelectorFechas } from './SelectorFechas';
 
-type Props = { slug: string; casa: string; dias: Record<string, EstadoDia>; hoy: string; centros: { id: number; nombre: string }[]; desde?: string };
+type Props = { slug: string; casa: string; dias: Record<string, EstadoDia>; abiertos: string[]; hoy: string; centros: { id: number; nombre: string }[]; desde?: string };
 
 const SIN_ERRORES: Partial<Record<string, string>> = {};
 
-export function FormularioSolicitud({ slug, casa, dias, hoy, centros, desde }: Props) {
+export function FormularioSolicitud({ slug, casa, dias, abiertos: listaAbiertos, hoy, centros, desde }: Props) {
   const bloqueados = useMemo(() => new Set(Object.keys(dias)), [dias]);
+  const abiertos = useMemo(() => new Set(listaAbiertos), [listaAbiertos]);
   const router = useRouter();
   const [estado, accion, enviando] = useActionState<EstadoFormulario, FormData>(solicitar, {});
   const [locales, setLocales] = useState<Partial<Record<string, string>> | null>(null);
@@ -31,7 +32,7 @@ export function FormularioSolicitud({ slug, casa, dias, hoy, centros, desde }: P
   }, [errores]);
 
   function comprobar(e: FormEvent<HTMLFormElement>) {
-    const r = validarSolicitud(datosDeFormulario(new FormData(e.currentTarget)), { hoy, bloqueados });
+    const r = validarSolicitud(datosDeFormulario(new FormData(e.currentTarget)), { hoy, bloqueados, abiertos });
     if (r.ok) return setLocales(null);
     e.preventDefault();
     setLocales(r.errores);
@@ -44,7 +45,7 @@ export function FormularioSolicitud({ slug, casa, dias, hoy, centros, desde }: P
     <form id="fsol" action={accion} onSubmit={comprobar} noValidate aria-label={`Solicitar ${casa}`}>
       <fieldset className="bloque" aria-describedby={errores.desde ? 'e-desde' : undefined}>
         <legend>Fechas</legend>
-        <SelectorFechas dias={dias} bloqueados={bloqueados} hoy={hoy} error={errores.desde} desde={desde} />
+        <SelectorFechas dias={dias} bloqueados={bloqueados} abiertos={abiertos} hoy={hoy} error={errores.desde} desde={desde} />
       </fieldset>
       <fieldset className="bloque">
         <legend>Centro</legend>
