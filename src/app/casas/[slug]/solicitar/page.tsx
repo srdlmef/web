@@ -12,12 +12,15 @@ export async function generateMetadata({ params }: PageProps<'/casas/[slug]/soli
   return { title: c && `Solicitar ${c.nombre}` };
 }
 
-export default async function Solicitar({ params }: PageProps<'/casas/[slug]/solicitar'>) {
-  const { slug } = await params;
+export default async function Solicitar({ params, searchParams }: PageProps<'/casas/[slug]/solicitar'>) {
+  const [{ slug }, q] = await Promise.all([params, searchParams]);
   const c = await casaPorSlug(slug);
   if (!c?.solicitable) notFound();
   const hoy = hoyMadrid();
   const [dias, centros] = await Promise.all([estadoDias(c.id, hoy), centrosActivos()]);
+
+  const d = typeof q.desde === 'string' ? q.desde : '';
+  const desde = /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= hoy && !dias[d] ? d : undefined;
 
   return (
     <>
@@ -26,7 +29,7 @@ export default async function Solicitar({ params }: PageProps<'/casas/[slug]/sol
         <h1>Solicitar {c.nombre}</h1>
         <p className="sub">La responsable de la delegación confirmará si es posible. Mientras, esas fechas aparecerán como pendientes.</p>
       </div>
-      <FormularioSolicitud slug={c.slug} casa={c.nombre} dias={dias} hoy={hoy} centros={centros} />
+      <FormularioSolicitud slug={c.slug} casa={c.nombre} dias={dias} hoy={hoy} centros={centros} desde={desde} />
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { Pendiente } from '@/components/Pendiente';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { BuscadorRecursos } from '@/components/BuscadorRecursos';
 import { VerImagen } from '@/components/VerImagen';
 import { categoriasRecursos, recursosPublicos, type RecursoPublico } from '@/lib/consultas';
 
@@ -61,7 +62,7 @@ export default async function Recursos({ searchParams }: PageProps<'/recursos'>)
         <label className="buscar">
           <svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14zM20 20l-4-4" /></svg>
           <span className="sr-only">Buscar recurso</span>
-          <input type="search" name="q" defaultValue={q} maxLength={100} placeholder="Buscar: círculos, novelas, vídeo…" />
+          <BuscadorRecursos q={q} categoria={cat} />
         </label>
       </form>
       <nav className="chips" aria-label="Categoría">

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { fmtLargo, fmtMes, semanasDelMes } from '@/lib/fechas';
 
@@ -9,10 +10,11 @@ type Props = {
   hoy: string;
   seleccion?: { a: string; b?: string };
   onDia?: (dia: string) => void;
+  enlace?: (dia: string) => string;
   nav?: ReactNode;
 };
 
-export function MesGrid({ mes, dias, hoy, seleccion, onDia, nav }: Props) {
+export function MesGrid({ mes, dias, hoy, seleccion, onDia, enlace, nav }: Props) {
   const celdas = semanasDelMes(mes).flat();
   return (
     <div className="mes-grid" role="group" aria-label={fmtMes(mes)}>
@@ -27,12 +29,13 @@ export function MesGrid({ mes, dias, hoy, seleccion, onDia, nav }: Props) {
           const texto = e === 'pendiente' ? 'pendiente de confirmar' : e === 'ocupado' ? 'ocupado' : pasado ? 'pasado' : 'libre';
           const etiqueta = `${fmtLargo(s)}: ${texto}`;
           const num = Number(s.slice(8));
+          if (!onDia && enlace && est === 'libre') return <Link key={s} href={enlace(s)} className="d d-libre" aria-label={`${etiqueta}. Solicitar este día`}><span>{num}</span></Link>;
           if (!onDia) return <span key={s} className={`d d-${est}`} title={etiqueta} aria-label={etiqueta}><span>{num}</span></span>;
           const enSel = !!seleccion && (s === seleccion.a || (!!seleccion.b && s >= seleccion.a && s <= seleccion.b));
           const ext = !!seleccion && (s === seleccion.a || s === seleccion.b);
           return (
             <button key={s} type="button" className={`d d-${est}${enSel ? ' en-sel' : ''}${ext ? ' sel-ext' : ''}`}
-              disabled={!!e || pasado} aria-pressed={enSel} aria-label={etiqueta} onClick={() => onDia(s)}>
+              disabled={!!e || pasado} aria-pressed={enSel} aria-label={etiqueta} onClick={() => onDia?.(s)}>
               <span>{num}</span>
             </button>
           );

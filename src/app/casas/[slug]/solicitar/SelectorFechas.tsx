@@ -5,12 +5,12 @@ import { MesGrid, type EstadoDia } from '@/components/MesGrid';
 import { diasEntre, fmtLargo, fmtMes, mesSiguiente, rangoLibre, sumarDias } from '@/lib/fechas';
 import { MENSAJES } from '@/lib/validacion';
 
-type Props = { dias: Record<string, EstadoDia>; bloqueados: Set<string>; hoy: string; error?: string };
+type Props = { dias: Record<string, EstadoDia>; bloqueados: Set<string>; hoy: string; error?: string; desde?: string };
 
-export function SelectorFechas({ dias, bloqueados: bloq, hoy, error }: Props) {
+export function SelectorFechas({ dias, bloqueados: bloq, hoy, error, desde }: Props) {
   const actual = hoy.slice(0, 7);
-  const [mes, setMes] = useState(actual);
-  const [sel, setSel] = useState<{ a: string; b?: string } | null>(null);
+  const [mes, setMes] = useState(desde?.slice(0, 7) ?? actual);
+  const [sel, setSel] = useState<{ a: string; b?: string } | null>(desde ? { a: desde } : null);
   const [aviso, setAviso] = useState('');
   const vigente = sel && rangoLibre(sel.a, sel.b ?? sel.a, bloq) ? sel : null;
 

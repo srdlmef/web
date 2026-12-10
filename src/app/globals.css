@@ -137,6 +137,8 @@ legend { font-family: var(--font-head); font-weight: 700; font-size: 18px; paddi
 .d { aspect-ratio: 1; min-height: 40px; display: grid; place-items: center; border-radius: var(--r-day); font-weight: 500; border: 0; padding: 0; background: transparent; position: relative; }
 button.d { cursor: pointer; }
 button.d:disabled { cursor: not-allowed; }
+a.d { color: inherit; text-decoration: none; cursor: pointer; }
+a.d-libre:hover { background: var(--sel-range); }
 .d-pasado { color: var(--muted); opacity: .45; }
 .d-libre { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 .d-ocup { background: var(--ocup-bg); color: var(--ocup-ink); text-decoration: line-through; text-decoration-thickness: 1.5px; }
@@ -297,11 +299,10 @@ button.rec-acc { background: none; border: 0; padding: 0; font: inherit; font-we
 .mes-tit::first-letter { text-transform: uppercase; }
 
 /* días como sellos */
-.d-ocup { background: transparent; color: var(--accent); text-decoration: none; font-weight: 700; }
-.d-ocup::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; border: 3px double var(--accent); }
+.d-ocup { background: var(--danger); color: #fff; text-decoration: none; font-weight: 700; }
 .d-pend { background: transparent; color: var(--stamp-red); outline: none; }
 .d-pend::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 2px dashed var(--stamp-red); }
-.lg-ocup { background: transparent; border: 3px double var(--accent); border-radius: 50%; }
+.lg-ocup { background: var(--danger); border-radius: 50%; }
 .lg-pend { background: transparent; outline: none; border: 1.5px dashed var(--stamp-red); border-radius: 50%; }
 .lg-libre { border-radius: 50%; }
 .d.sel-ext { background: var(--accent); }

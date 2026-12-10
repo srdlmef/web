@@ -8,11 +8,11 @@ import { datosDeFormulario, MENSAJES, validarSolicitud } from '@/lib/validacion'
 import { solicitar, type EstadoFormulario } from './acciones';
 import { SelectorFechas } from './SelectorFechas';
 
-type Props = { slug: string; casa: string; dias: Record<string, EstadoDia>; hoy: string; centros: { id: number; nombre: string }[] };
+type Props = { slug: string; casa: string; dias: Record<string, EstadoDia>; hoy: string; centros: { id: number; nombre: string }[]; desde?: string };
 
 const SIN_ERRORES: Partial<Record<string, string>> = {};
 
-export function FormularioSolicitud({ slug, casa, dias, hoy, centros }: Props) {
+export function FormularioSolicitud({ slug, casa, dias, hoy, centros, desde }: Props) {
   const bloqueados = useMemo(() => new Set(Object.keys(dias)), [dias]);
   const router = useRouter();
   const [estado, accion, enviando] = useActionState<EstadoFormulario, FormData>(solicitar, {});
@@ -44,7 +44,7 @@ export function FormularioSolicitud({ slug, casa, dias, hoy, centros }: Props) {
     <form id="fsol" action={accion} onSubmit={comprobar} noValidate aria-label={`Solicitar ${casa}`}>
       <fieldset className="bloque" aria-describedby={errores.desde ? 'e-desde' : undefined}>
         <legend>Fechas</legend>
-        <SelectorFechas dias={dias} bloqueados={bloqueados} hoy={hoy} error={errores.desde} />
+        <SelectorFechas dias={dias} bloqueados={bloqueados} hoy={hoy} error={errores.desde} desde={desde} />
       </fieldset>
       <fieldset className="bloque">
         <legend>Centro</legend>
