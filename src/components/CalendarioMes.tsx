@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react';
 import type { EventoPublico } from '@/lib/consultas';
 import { fmtLargo, fmtMes, semanasDelMes } from '@/lib/fechas';
 
-type Props = { mes: string; eventos: EventoPublico[]; hoy: string; anterior: string | null; siguiente: string | null; enlace: (clave: string) => string };
+type Props = { mes: string; eventos: EventoPublico[]; hoy: string; anterior: string | null; siguiente: string | null; enlace: (clave: string) => string; enlaceDia: (dia: string) => string };
 
 const MAX = 3;
 
@@ -14,7 +14,7 @@ function Pildora({ e, href }: { e: EventoPublico; href: string }) {
   return <li className={clase} style={e.casa ? ({ '--c': e.casa.color } as CSSProperties) : undefined} title={texto}><Link href={href} scroll={false}><Pendiente />{e.titulo}</Link></li>;
 }
 
-export function CalendarioMes({ mes, eventos, hoy, anterior, siguiente, enlace }: Props) {
+export function CalendarioMes({ mes, eventos, hoy, anterior, siguiente, enlace, enlaceDia }: Props) {
   const semanas = semanasDelMes(mes);
   return (
     <div className="cal-mes">
@@ -31,6 +31,7 @@ export function CalendarioMes({ mes, eventos, hoy, anterior, siguiente, enlace }
           return (
             <div key={s} className={`cd${s < hoy ? ' cd-pasado' : ''}${s === hoy ? ' cd-hoy' : ''}`}>
               <span className="cd-num" aria-label={fmtLargo(s)}>{Number(s.slice(8))}</span>
+              {lista.length > 0 && <Link className="cd-ir" href={enlaceDia(s)} scroll={false} aria-label={`Ver actividades del ${fmtLargo(s)}`} />}
               <ul>
                 {lista.slice(0, MAX).map((e) => <Pildora key={e.clave} e={e} href={enlace(e.clave)} />)}
               </ul>
