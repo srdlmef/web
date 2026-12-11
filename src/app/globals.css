@@ -241,21 +241,22 @@ button.rec-acc { background: none; border: 0; padding: 0; font: inherit; font-we
 .cd-hoy .cd-num { background: var(--accent); color: var(--accent-ink); border-radius: var(--r-chip); }
 .cd-num { display: inline-block; min-width: 22px; padding: 0 5px; font-size: 13px; text-align: center; }
 .cd ul { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 2px; }
-.pil a { color: inherit; text-decoration: none; display: block; overflow: hidden; text-overflow: ellipsis; }
+.pil button { all: unset; display: block; width: 100%; box-sizing: border-box; cursor: pointer; overflow: hidden; text-overflow: ellipsis; }
+.pil button:focus-visible, .cd-ir:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .modal-ev { margin: 16px 0 0; }
 .modal .sol-acc { padding: 12px 0 16px; }
 .pil { padding: 1px 6px; border-radius: 4px; font-size: 12px; line-height: 1.4; background: var(--c); color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pil-sin { background: var(--dlg-bg); color: var(--dlg-ink); }
 .pil-pend { background: var(--pend-bg); color: var(--pend-ink); border: 1px dashed var(--stamp-red); }
 .cd summary { font-size: 12px; color: var(--muted); cursor: pointer; margin-top: 2px; }
-.cd-ir { position: absolute; inset: 0; }
+.cd-ir { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; }
 .cd .pil { padding-inline: 3px; }
-.cd :is(.pil, .pil a) { text-overflow: clip; }
+.cd :is(.pil, .pil button) { text-overflow: clip; }
 .modal-dia { margin: 0 -16px 12px; padding: 16px; border-bottom: 1px solid var(--line); }
 @media (min-width: 900px) {
   .cd { min-height: 96px; padding: 4px; }
   .cd .pil { padding-inline: 6px; }
-  .cd :is(.pil, .pil a) { text-overflow: ellipsis; }
+  .cd :is(.pil, .pil button) { text-overflow: ellipsis; }
   .cd-ir { display: none; }
   .vista-cal { margin-inline: min(0px, calc(50% - min(720px, 50vw - 16px))); }
   .vista-cal .cd { min-height: clamp(64px, calc((100dvh - 370px) / var(--semanas, 6)), 160px); }
@@ -383,7 +384,6 @@ a.ptab { display: inline-flex; align-items: center; text-decoration: none; }
 .tabbar a { position: relative; }
 .btn-ico:has(.pend), .btn-icono:has(.pend) { position: relative; }
 .btn .pend, .casa-cab .pend, .marca .pend { margin: 0; }
-.pil .pend { width: 9px; height: 9px; margin: 0 4px 0 0; border-width: 1.5px; vertical-align: -1px; }
 .btn-ico .pend, .btn-icono .pend, .d .pend { position: absolute; width: 30px; height: 30px; margin: 0; }
 .tabbar .pend { position: absolute; top: 6px; left: calc(50% + 12px); margin: 0; width: 12px; height: 12px; }
 body:has(.cargando) .pie { display: none; }
