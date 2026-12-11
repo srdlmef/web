@@ -15,7 +15,7 @@ export default async function Calendario({ searchParams }: PageProps<'/'>) {
   const hoy = hoyMadrid();
   const mesHoy = hoy.slice(0, 7);
   const [eventos, opciones, casas] = await Promise.all([
-    eventosProximos(hoy, filtro || undefined), opcionesFiltroCalendario(hoy), proximaOcupacionPorCasa(hoy),
+    eventosProximos(hoy, filtro), opcionesFiltroCalendario(hoy), proximaOcupacionPorCasa(hoy),
   ]);
   const meses = Map.groupBy(eventos, (e) => e.desde.slice(0, 7));
   const ultimo = eventos.reduce((mx, e) => (e.hasta.slice(0, 7) > mx ? e.hasta.slice(0, 7) : mx), mesHoy);

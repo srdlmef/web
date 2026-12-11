@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { and, asc, desc, eq, gte, inArray, isNull, lte, ne, notExists, or, sql, type SQL } from 'drizzle-orm';
 import { db } from '@/db';
 import { diasEntre, hoyMadrid } from '@/lib/fechas';
@@ -26,10 +27,11 @@ const resumen = {
 
 const activa = inArray(reservas.estado, ['pendiente', 'aprobada']);
 
-export async function eventosProximos(hoy: string, filtro?: string): Promise<EventoPublico[]> {
+// cache: the calendar page and opcionesFiltroCalendario ask for the same unfiltered events in one render
+export const eventosProximos = cache(async (hoy: string, filtro = ''): Promise<EventoPublico[]> => {
   const deCasa = filtro && filtro !== 'delegacion' ? eq(casas.slug, filtro) : undefined;
 
-  const rs = filtro === 'delegacion' ? [] : await db
+  const [rs, as] = await Promise.all([filtro === 'delegacion' ? [] : db
     .select({
       id: reservas.id, desde: reservas.desde, hasta: reservas.hasta, titulo: reservas.tipoActividad, estado: reservas.estado,
       centro: centros.nombre, centroOtro: reservas.centroOtro, casa: resumen,
@@ -37,9 +39,8 @@ export async function eventosProximos(hoy: string, filtro?: string): Promise<Eve
     .from(reservas)
     .innerJoin(casas, eq(casas.id, reservas.casaId))
     .leftJoin(centros, eq(centros.id, reservas.centroId))
-    .where(and(activa, isNull(reservas.actividadId), gte(reservas.hasta, hoy), eq(casas.visible, true), deCasa));
-
-  const as = await db
+    .where(and(activa, isNull(reservas.actividadId), gte(reservas.hasta, hoy), eq(casas.visible, true), deCasa)),
+  db
     .select({
       id: actividades.id, titulo: actividades.titulo, desde: actividades.desde, hasta: actividades.hasta,
       lugar: actividades.lugar, para: actividades.para, descripcion: actividades.descripcion, enlace: actividades.enlace, organiza: actividades.organiza, casa: resumen,
@@ -49,7 +50,8 @@ export async function eventosProximos(hoy: string, filtro?: string): Promise<Eve
     .where(and(
       eq(actividades.visible, true), gte(actividades.hasta, hoy), or(isNull(actividades.casaId), eq(casas.visible, true)),
       filtro === 'delegacion' ? eq(actividades.organiza, 'delegacion') : deCasa,
-    ));
+    )),
+  ]);
 
   return [
     ...rs.map((r): EventoPublico => ({
@@ -62,12 +64,15 @@ export async function eventosProximos(hoy: string, filtro?: string): Promise<Eve
       enlace: a.enlace && /^https?:\/\//i.test(a.enlace) ? a.enlace : null, pendiente: false, delegacion: a.organiza === 'delegacion',
     })),
   ].sort((x, y) => x.desde.localeCompare(y.desde) || x.hasta.localeCompare(y.hasta));
-}
+});
 
 export async function opcionesFiltroCalendario(hoy: string): Promise<{ valor: string; texto: string }[]> {
-  const conEventos = new Set((await eventosProximos(hoy)).map((e) => e.casa?.slug));
-  const lista = await db.select({ slug: casas.slug, nombre: casas.nombre, solicitable: casas.solicitable })
-    .from(casas).where(eq(casas.visible, true)).orderBy(asc(casas.orden), asc(casas.nombre));
+  const [eventos, lista] = await Promise.all([
+    eventosProximos(hoy, ''),
+    db.select({ slug: casas.slug, nombre: casas.nombre, solicitable: casas.solicitable })
+      .from(casas).where(eq(casas.visible, true)).orderBy(asc(casas.orden), asc(casas.nombre)),
+  ]);
+  const conEventos = new Set(eventos.map((e) => e.casa?.slug));
   return [
     { valor: '', texto: 'Todo' },
     { valor: 'delegacion', texto: 'Delegación' },
@@ -76,10 +81,12 @@ export async function opcionesFiltroCalendario(hoy: string): Promise<{ valor: st
 }
 
 export async function proximaOcupacionPorCasa(hoy: string) {
-  const lista = await db.select({ id: casas.id, ...resumen, lugar: casas.lugar, zona: casas.zona, plazas: casas.plazas })
-    .from(casas).where(and(eq(casas.solicitable, true), eq(casas.visible, true))).orderBy(asc(casas.orden), asc(casas.nombre));
-  const ocupadas = await db.select({ casaId: reservas.casaId, desde: reservas.desde, hasta: reservas.hasta })
-    .from(reservas).where(and(activa, gte(reservas.hasta, hoy))).orderBy(asc(reservas.desde));
+  const [lista, ocupadas] = await Promise.all([
+    db.select({ id: casas.id, ...resumen, lugar: casas.lugar, zona: casas.zona, plazas: casas.plazas })
+      .from(casas).where(and(eq(casas.solicitable, true), eq(casas.visible, true))).orderBy(asc(casas.orden), asc(casas.nombre)),
+    db.select({ casaId: reservas.casaId, desde: reservas.desde, hasta: reservas.hasta })
+      .from(reservas).where(and(activa, gte(reservas.hasta, hoy))).orderBy(asc(reservas.desde)),
+  ]);
   return lista.map(({ id, ...c }) => {
     const r = ocupadas.find((o) => o.casaId === id);
     return { ...c, proxima: r ? { desde: r.desde, hasta: r.hasta } : null };
