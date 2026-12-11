@@ -1,8 +1,9 @@
 import { afterAll, beforeEach, expect, test, vi } from 'vitest';
 import { asc, eq } from 'drizzle-orm';
 import { db, pool } from '@/db';
-import { actividades, casas, centros, reservas } from '@/db/esquema';
-import { crearCasa, limpiarBD, reservaBase } from '../helpers/bd';
+import { actividades, casas, centros, disponibilidad, reservas } from '@/db/esquema';
+import { crearCasa, crearCentro, limpiarBD, reservaBase } from '../helpers/bd';
+import { hoyMadrid, sumarDias } from '@/lib/fechas';
 
 const sesion = vi.hoisted(() => ({ actual: null as null | { user?: { email?: string | null } } }));
 vi.mock('@/auth', () => ({ auth: async () => sesion.actual }));
@@ -43,8 +44,10 @@ test('sin sesión ninguna acción escribe', async () => {
   await expect(ca.ocultarCasaAccion(fd({ id: String(casa.id), visible: 'false' }))).rejects.toEqual(redirigeAEntrar);
   await expect(ca.guardarFotoCasaAccion(fd({ id: String(casa.id), url: FOTO('a.png') }))).rejects.toEqual(redirigeAEntrar);
   await expect(ca.quitarFotoCasaAccion(fd({ id: String(casa.id), url: 'u' }))).rejects.toEqual(redirigeAEntrar);
+  await expect(ca.borrarCasaAccion(fd({ id: String(casa.id) }))).rejects.toEqual(redirigeAEntrar);
   await expect(ce.guardarCentroAccion({}, fd({ nombre: 'X' }))).rejects.toEqual(redirigeAEntrar);
   await expect(ce.activarCentroAccion(fd({ id: '1', activo: 'false' }))).rejects.toEqual(redirigeAEntrar);
+  await expect(ce.borrarCentroAccion(fd({ id: '1' }))).rejects.toEqual(redirigeAEntrar);
   expect(await db.select().from(casas)).toHaveLength(1);
   expect(put).not.toHaveBeenCalled();
 });
@@ -169,4 +172,57 @@ test('mover casas cambia el orden y las nuevas van al final', async () => {
   expect(await nombres()).toEqual(['B', 'A', 'Nueva']);
   await ca.moverCasaAccion(fd({ id: String(a.id), direccion: 'abajo' }));
   expect(await nombres()).toEqual(['B', 'Nueva', 'A']);
+});
+
+test('eliminar una casa sin historial borra su disponibilidad y sus fotos', async () => {
+  const casa = await crearCasa({ fotos: [FOTO('a.png')] });
+  await db.insert(disponibilidad).values({ casaId: casa.id, dia: '2027-03-01' });
+  del.mockClear();
+  expect((await ca.borrarCasaAccion(fd({ id: String(casa.id) }))).ok).toBe(true);
+  expect(await db.select().from(casas)).toHaveLength(0);
+  expect(await db.select().from(disponibilidad)).toHaveLength(0);
+  expect(del).toHaveBeenCalledWith(FOTO('a.png'));
+  expect((await ca.borrarCasaAccion(fd({ id: String(casa.id) }))).errores?.form).toMatch(/ya no existe/);
+});
+
+test('eliminar una casa: bloquea con reservas o actividades próximas, borra las pasadas', async () => {
+  const casa = await crearCasa();
+  const hoy = hoyMadrid();
+  const ayer = sumarDias(hoy, -1);
+  await db.insert(reservas).values([
+    reservaBase(casa, '2020-03-01', '2020-03-02', 'aprobada'),
+    reservaBase(casa, '2099-03-01', '2099-03-02', 'denegada'),
+  ]);
+  const [pasada] = await db.insert(actividades).values({ titulo: 'Vieja', desde: '2021-01-01', hasta: ayer, lugar: 'x', casaId: casa.id, organiza: 'delegacion', para: 'todos' }).returning();
+  await db.insert(reservas).values({ ...reservaBase(casa, '2021-01-01', ayer, 'aprobada'), origen: 'actividad', actividadId: pasada.id });
+
+  const [futura] = await db.insert(reservas).values(reservaBase(casa, hoy, hoy, 'pendiente')).returning();
+  expect((await ca.borrarCasaAccion(fd({ id: String(casa.id) }))).errores?.form).toMatch(/Se ha ocultado/);
+  await db.delete(reservas).where(eq(reservas.id, futura.id));
+
+  const [act] = await db.insert(actividades).values({ titulo: 'Nueva', desde: hoy, hasta: '2099-01-01', lugar: 'x', casaId: casa.id, organiza: 'delegacion', para: 'todos' }).returning();
+  expect((await ca.borrarCasaAccion(fd({ id: String(casa.id) }))).errores?.form).toMatch(/próximas/);
+  expect(await db.select().from(casas)).toHaveLength(1);
+  expect((await db.select().from(casas))[0].visible).toBe(false);
+  await db.delete(actividades).where(eq(actividades.id, act.id));
+
+  expect((await ca.borrarCasaAccion(fd({ id: String(casa.id) }))).ok).toBe(true);
+  expect(await db.select().from(casas)).toHaveLength(0);
+  expect(await db.select().from(reservas)).toHaveLength(0);
+  expect(await db.select().from(actividades)).toHaveLength(0);
+});
+
+test('eliminar un centro: bloquea con reservas próximas, borra las pasadas', async () => {
+  const libre = await crearCentro('Libre');
+  const usado = await crearCentro('Usado');
+  const casa = await crearCasa();
+  await db.insert(reservas).values([
+    { ...reservaBase(casa, '2020-03-01', '2020-03-02', 'aprobada'), centroId: libre.id },
+    { ...reservaBase(casa, '2099-03-01', '2099-03-02', 'cancelada'), centroId: libre.id },
+    { ...reservaBase(casa, '2099-03-01', '2099-03-02', 'aprobada'), centroId: usado.id },
+  ]);
+  expect((await ce.borrarCentroAccion(fd({ id: String(libre.id) }))).ok).toBe(true);
+  expect((await ce.borrarCentroAccion(fd({ id: String(usado.id) }))).errores?.form).toMatch(/Se ha desactivado/);
+  expect(await db.select({ nombre: centros.nombre, activo: centros.activo }).from(centros)).toEqual([{ nombre: 'Usado', activo: false }]);
+  expect(await db.select().from(reservas)).toHaveLength(1);
 });

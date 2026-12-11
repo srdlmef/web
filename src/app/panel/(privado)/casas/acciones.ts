@@ -1,12 +1,13 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, sql } from 'drizzle-orm';
 import { db } from '@/db';
-import { casas } from '@/db/esquema';
+import { actividades, casas, reservas } from '@/db/esquema';
 import { leerId, requireAdmin } from '@/lib/admin';
-import { enlaceValido, esUnica, texto, valoresDe, type EstadoForm } from '@/lib/formularios';
+import { enlaceValido, esReferenciada, esUnica, texto, valoresDe, type EstadoForm } from '@/lib/formularios';
 import { del } from '@vercel/blob';
+import { hoyMadrid } from '@/lib/fechas';
 import { direccionDe, intercambiar } from '@/lib/orden';
 import { esUrlBlob } from '@/lib/subidas';
 
@@ -73,6 +74,42 @@ export async function ocultarCasaAccion(fd: FormData): Promise<EstadoForm> {
   const [c] = id === null ? [] : await db.update(casas).set({ visible: fd.get('visible') === 'true' }).where(eq(casas.id, id)).returning({ slug: casas.slug });
   revalidar(c?.slug);
   return c ? { ok: true } : { errores: { form: 'Esta casa ya no existe.' } };
+}
+
+export async function borrarCasaAccion(fd: FormData): Promise<EstadoForm> {
+  await requireAdmin(DESDE);
+  const id = leerId(fd.get('id'));
+  if (id === null) return { errores: { form: 'Esta casa ya no existe.' } };
+  const hoy = hoyMadrid();
+  const ocupada = { errores: { form: 'Esta casa tiene reservas o actividades próximas. Se ha ocultado en lugar de eliminarla.' } };
+  let r: { slug: string; fotos: string[] } | 'ocupada' | undefined;
+  try {
+    r = await db.transaction(async (tx) => {
+      const [res] = await tx.select({ id: reservas.id }).from(reservas)
+        .where(and(eq(reservas.casaId, id), gte(reservas.hasta, hoy), inArray(reservas.estado, ['pendiente', 'aprobada']))).limit(1);
+      const [act] = await tx.select({ id: actividades.id }).from(actividades).where(and(eq(actividades.casaId, id), gte(actividades.hasta, hoy))).limit(1);
+      if (res || act) {
+        await tx.update(casas).set({ visible: false }).where(eq(casas.id, id));
+        return 'ocupada';
+      }
+      await tx.delete(actividades).where(eq(actividades.casaId, id));
+      await tx.delete(reservas).where(eq(reservas.casaId, id));
+      const [c] = await tx.delete(casas).where(eq(casas.id, id)).returning({ slug: casas.slug, fotos: casas.fotos });
+      return c;
+    });
+  } catch (e) {
+    if (!esReferenciada(e)) throw e;
+    r = 'ocupada';
+    await db.update(casas).set({ visible: false }).where(eq(casas.id, id));
+  }
+  if (r === 'ocupada') {
+    revalidar();
+    return ocupada;
+  }
+  if (!r) return { errores: { form: 'Esta casa ya no existe.' } };
+  await Promise.all(r.fotos.filter((f) => esUrlBlob(f, 'casas')).map((f) => del(f).catch(() => {})));
+  revalidar(r.slug);
+  return { ok: true };
 }
 
 export async function guardarFotoCasaAccion(fd: FormData): Promise<EstadoForm> {

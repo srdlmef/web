@@ -10,7 +10,7 @@ import { casas } from '@/db/esquema';
 import { leerId, requireAdmin } from '@/lib/admin';
 import { ultimosDiasAbiertos } from '@/lib/disponibilidad';
 import { fmtLargo, hoyMadrid } from '@/lib/fechas';
-import { moverCasaAccion, ocultarCasaAccion, quitarFotoCasaAccion } from './acciones';
+import { borrarCasaAccion, moverCasaAccion, ocultarCasaAccion, quitarFotoCasaAccion } from './acciones';
 import { FormularioCasa } from './FormularioCasa';
 import { FormularioFoto } from './FormularioFoto';
 
@@ -70,6 +70,7 @@ export default async function PanelCasas({ searchParams }: PageProps<'/panel/cas
                   {c.solicitable && <EnlaceIcono href={`/panel/casas/${c.id}/disponibilidad`} etiqueta="Disponibilidad" d={ICONO.disponibilidad} />}
                   <EnlaceIcono href={`/panel/casas?editar=${c.id}`} etiqueta="Editar" d={ICONO.editar} />
                   <AccionFila accion={ocultarCasaAccion} campos={{ id: c.id, visible: String(!c.visible) }} texto={<Ico d={c.visible ? ICONO.ocultar : ICONO.mostrar} />} etiqueta={c.visible ? 'Ocultar' : 'Mostrar'} exito={c.visible ? 'Casa ocultada' : 'Casa visible'} icono />
+                  <AccionFila accion={borrarCasaAccion} campos={{ id: c.id }} texto={<Ico d={ICONO.borrar} />} etiqueta="Eliminar" icono exito="Casa eliminada" nombre={c.nombre} confirmar="Vas a eliminar esta casa con sus días de disponibilidad, sus fotos y sus reservas y actividades pasadas. Si tiene reservas o actividades próximas, se ocultará en lugar de eliminarse. Esta acción no se puede deshacer." />
                 </div>
               </li>
             ))}
