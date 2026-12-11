@@ -9,7 +9,7 @@ import { conAviso, useAvisar } from '@/components/Avisos';
 import { useCerrarAlGuardar } from '@/components/ModalEdicion';
 import type { Centro } from '@/db/esquema';
 import type { EstadoForm } from '@/lib/formularios';
-import { activarCentroAccion, guardarCentroAccion } from './acciones';
+import { activarCentroAccion, borrarCentroAccion, guardarCentroAccion } from './acciones';
 
 export function FormularioCentro({ centro, alTerminar }: { centro?: Centro; alTerminar?: () => void }) {
   const avisar = useAvisar();
@@ -55,6 +55,7 @@ export function FilaCentro({ centro }: { centro: Centro }) {
         exito={centro.activo ? 'Centro desactivado' : 'Centro activado'}
         icono
       />
+      <AccionFila accion={borrarCentroAccion} campos={{ id: centro.id }} texto={<Ico d={ICONO.borrar} />} etiqueta="Eliminar" icono exito="Centro eliminado" nombre={centro.nombre} confirmar="Vas a eliminar este centro y sus reservas pasadas. Si tiene reservas próximas, se desactivará en lugar de eliminarse. Esta acción no se puede deshacer." />
     </li>
   );
 }

@@ -15,6 +15,7 @@ function Pildora({ e, href }: { e: EventoPublico; href: string }) {
 }
 
 export function CalendarioMes({ mes, eventos, hoy, anterior, siguiente, enlace }: Props) {
+  const semanas = semanasDelMes(mes);
   return (
     <div className="cal-mes">
       <div className="cal-mes-nav">
@@ -23,8 +24,8 @@ export function CalendarioMes({ mes, eventos, hoy, anterior, siguiente, enlace }
         {siguiente ? <Link className="chip" href={siguiente} aria-label="Mes siguiente">→<Pendiente /></Link> : <span />}
       </div>
       <div className="cal-mes-sem" aria-hidden="true">{['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d) => <span key={d}>{d}</span>)}</div>
-      <div className="cal-mes-dias">
-        {semanasDelMes(mes).flat().map((s, i) => {
+      <div className="cal-mes-dias" style={{ '--semanas': semanas.length } as CSSProperties}>
+        {semanas.flat().map((s, i) => {
           if (!s) return <div key={`v${i}`} className="cd cd-vacio" />;
           const lista = eventos.filter((e) => e.desde <= s && s <= e.hasta);
           return (

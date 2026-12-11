@@ -25,6 +25,11 @@ export function esUnica(e: unknown): boolean {
   return c?.code === '23505' || c?.cause?.code === '23505';
 }
 
+export function esReferenciada(e: unknown): boolean {
+  const c = (e as { code?: string; cause?: { code?: string } } | null);
+  return c?.code === '23503' || c?.cause?.code === '23503';
+}
+
 export function enlaceValido(s: string) {
   try {
     return ['http:', 'https:'].includes(new URL(s).protocol);
