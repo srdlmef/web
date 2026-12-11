@@ -250,6 +250,7 @@ button.rec-acc { background: none; border: 0; padding: 0; font: inherit; font-we
 .pil-pend { background: var(--pend-bg); color: var(--pend-ink); border: 1px dashed var(--stamp-red); }
 .cd summary { font-size: 12px; color: var(--muted); cursor: pointer; margin-top: 2px; }
 .cd-ir { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.cd-ir, .pil button { -webkit-tap-highlight-color: transparent; }
 .cd .pil { padding-inline: 3px; }
 .cd :is(.pil, .pil button) { text-overflow: clip; }
 .modal-dia { margin: 0 -16px 12px; padding: 16px; border-bottom: 1px solid var(--line); }
