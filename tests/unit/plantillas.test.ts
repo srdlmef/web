@@ -40,3 +40,18 @@ test('aprobada sin motivo; cuerpos con fecha larga, tipo y centro; un destinatar
   expect(ap.subject).toBe('Solicitud aprobada: Los Fresnos, 15–17 ene');
   expect(ap.text).not.toContain('Motivo');
 });
+
+test('recibida y aprobada añaden los datos rellenos de la casa; el resto no', () => {
+  const conCasa = { ...d, motivo: null, descripcion: 'Casa de campo', direccion: 'Ávila, Sierra', plazas: 30, contactoCasa: '' };
+  const [rec, aviso] = plantillas('recibida', conCasa, 'https://x.vercel.app', BUZON);
+  const [ap] = plantillas('aprobada', conCasa, 'https://x.vercel.app', BUZON);
+  for (const m of [rec, ap]) {
+    expect(m.text).toContain('Sobre la casa:\nDescripción: Casa de campo\nDirección: Ávila, Sierra\nPlazas: 30\n\nSan Rafael MEF');
+    expect(m.html).toContain('Casa de campo');
+  }
+  expect(aviso.text).not.toContain('Sobre la casa');
+  const [den] = plantillas('denegada', conCasa, 'https://x.vercel.app', BUZON);
+  expect(den.text).not.toContain('Sobre la casa');
+  const [sin] = plantillas('aprobada', { ...d, motivo: null }, 'https://x.vercel.app', BUZON);
+  expect(sin.text).not.toContain('Sobre la casa');
+});
