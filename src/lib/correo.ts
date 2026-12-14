@@ -9,6 +9,7 @@ export type EventoCorreo = 'recibida' | 'aprobada' | 'denegada' | 'cancelada' | 
 export type DatosCorreo = {
   id: number; casa: string; desde: string; hasta: string; tipoActividad: string; centro: string;
   contactoNombre: string; contactoEmail: string; motivo: string | null;
+  descripcion?: string; direccion?: string; plazas?: number | null; contactoCasa?: string | null;
 };
 type Mensaje = { to: string; subject: string; text: string; html?: string };
 
@@ -23,6 +24,15 @@ const detalle = (d: DatosCorreo) =>
     ...(d.motivo ? [`Motivo: ${d.motivo}`] : []),
   ].join('\n');
 
+const fichaCasa = (d: DatosCorreo): [string, string][] =>
+  ([['Descripción', d.descripcion], ['Dirección', d.direccion], ['Plazas', d.plazas ? String(d.plazas) : ''], ['Contacto', d.contactoCasa]] as [string, string | null | undefined][])
+    .filter((f): f is [string, string] => !!f[1]?.trim());
+
+const sobreCasa = (d: DatosCorreo) => {
+  const ficha = fichaCasa(d);
+  return ficha.length ? `\n\nSobre la casa:\n${ficha.map(([k, v]) => `${k}: ${v}`).join('\n')}` : '';
+};
+
 const filasDe = (d: DatosCorreo): [string, string][] => [
   ['Casa', d.casa],
   d.desde === d.hasta ? ['Fecha', fmtLargo(d.desde)] : ['Fechas', `${fmtLargo(d.desde)} al ${fmtLargo(d.hasta)}`],
@@ -31,9 +41,9 @@ const filasDe = (d: DatosCorreo): [string, string][] => [
   ...(d.motivo ? ([['Motivo', d.motivo]] as [string, string][]) : []),
 ];
 
-const conHtml = (m: Mensaje, etiqueta: string, titulo: string, d: DatosCorreo, tono: TonoCorreo, intro?: string, boton?: { texto: string; url: string }): Mensaje => ({
+const conHtml = (m: Mensaje, etiqueta: string, titulo: string, d: DatosCorreo, tono: TonoCorreo, intro?: string, boton?: { texto: string; url: string }, ficha = false): Mensaje => ({
   ...m,
-  html: correoHtml({ etiqueta, titulo, intro, filas: filasDe(d), boton, tono }),
+  html: correoHtml({ etiqueta, titulo, intro, filas: ficha ? [...filasDe(d), ...fichaCasa(d)] : filasDe(d), boton, tono }),
 });
 
 export function plantillas(evento: EventoCorreo, d: DatosCorreo, appUrl: string, buzon: string): Mensaje[] {
@@ -47,8 +57,8 @@ export function plantillas(evento: EventoCorreo, d: DatosCorreo, appUrl: string,
         conHtml({
           to: a,
           subject: `Hemos recibido tu solicitud de ${d.casa}`,
-          text: `${hola}Hemos recibido tu solicitud. La responsable la revisará y te confirmará la reserva por correo.\n\n${detalle(d)}${firma}`,
-        }, 'Solicitud recibida', `Hola ${d.contactoNombre}, hemos recibido tu solicitud`, d, 'marca', 'La responsable la revisará y te confirmará la reserva por correo.'),
+          text: `${hola}Hemos recibido tu solicitud. La responsable la revisará y te confirmará la reserva por correo.\n\n${detalle(d)}${sobreCasa(d)}${firma}`,
+        }, 'Solicitud recibida', `Hola ${d.contactoNombre}, hemos recibido tu solicitud`, d, 'marca', 'La responsable la revisará y te confirmará la reserva por correo.', undefined, true),
         conHtml({
           to: buzon,
           subject: `Nueva solicitud: ${rango}`,
@@ -56,7 +66,7 @@ export function plantillas(evento: EventoCorreo, d: DatosCorreo, appUrl: string,
         }, 'Panel · Nueva solicitud', `${d.contactoNombre} ha enviado una solicitud`, { ...d, centro: `${d.centro} · ${d.contactoEmail}` }, 'marca', undefined, { texto: 'Responder solicitud', url: `${appUrl}/panel/solicitudes/${d.id}` }),
       ];
     case 'aprobada':
-      return [conHtml({ to: a, subject: `Solicitud aprobada: ${rango}`, text: `${hola}Tu solicitud ha sido aprobada.\n\n${detalle(d)}${firma}` }, 'Solicitud aprobada', `Hola ${d.contactoNombre}, tu solicitud ha sido aprobada`, d, 'ok')];
+      return [conHtml({ to: a, subject: `Solicitud aprobada: ${rango}`, text: `${hola}Tu solicitud ha sido aprobada.\n\n${detalle(d)}${sobreCasa(d)}${firma}` }, 'Solicitud aprobada', `Hola ${d.contactoNombre}, tu solicitud ha sido aprobada`, d, 'ok', undefined, undefined, true)];
     case 'denegada':
       return [conHtml({ to: a, subject: `Solicitud denegada: ${rango}`, text: `${hola}Lamentamos comunicarte que tu solicitud ha sido denegada.\n\n${detalle(d)}${firma}` }, 'Solicitud denegada', `Hola ${d.contactoNombre}, tu solicitud ha sido denegada`, d, 'aviso', 'Lamentamos comunicarte esta decisión.')];
     case 'modificada':
@@ -94,7 +104,10 @@ export async function enviarCorreos(reservaId: number, evento: EventoCorreo): Pr
     if (process.env.MAIL_TRANSPORT === 'smtp' && faltan().length) console.error('Correo mal configurado, faltan', faltan().join(', '));
     await db.update(reservas).set({ correoPendiente: true }).where(eq(reservas.id, reservaId));
     const [r] = await db
-      .select({ r: reservas, casa: casas.nombre, centro: centros.nombre })
+      .select({
+        r: reservas, casa: casas.nombre, centro: centros.nombre,
+        descripcion: casas.descripcion, lugar: casas.lugar, zona: casas.zona, plazas: casas.plazas, contactoCasa: casas.contacto,
+      })
       .from(reservas)
       .innerJoin(casas, eq(casas.id, reservas.casaId))
       .leftJoin(centros, eq(centros.id, reservas.centroId))
@@ -104,6 +117,7 @@ export async function enviarCorreos(reservaId: number, evento: EventoCorreo): Pr
       id: r.r.id, casa: r.casa, desde: r.r.desde, hasta: r.r.hasta, tipoActividad: r.r.tipoActividad,
       centro: r.centro ?? r.r.centroOtro ?? '', contactoNombre: r.r.contactoNombre ?? '',
       contactoEmail: r.r.contactoEmail ?? '', motivo: r.r.motivo,
+      descripcion: r.descripcion, direccion: [r.lugar, r.zona].filter(Boolean).join(', '), plazas: r.plazas, contactoCasa: r.contactoCasa,
     }, process.env.APP_URL ?? '', buzonAdmin()));
     ok = true;
   } catch (e) {
