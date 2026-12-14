@@ -60,7 +60,7 @@ main { display: block; width: 100%; max-width: 1120px; margin: 0 auto; outline: 
 .btn-off { color: var(--muted); cursor: default; }
 .btn-ancho { width: 100%; }
 .btn .ico { width: 18px; height: 18px; }
-.btn-ico { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; border-radius: var(--r-ctl); cursor: pointer; }
+.btn-ico { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; border-radius: var(--r-ctl); cursor: pointer; text-decoration: none; }
 .btn-ico:disabled { opacity: .3; cursor: default; }
 .enlace { background: none; border: 0; padding: 0; color: var(--link, var(--accent)); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-weight: 500; }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 6px; margin: 0 -16px 8px; padding-left: 16px; padding-right: 16px; scrollbar-width: none; }
