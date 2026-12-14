@@ -24,7 +24,7 @@ export function CalendarioMes({ mes, eventos, hoy, anterior, siguiente }: Props)
   const semanas = semanasDelMes(mes);
   return (
     <div className="cal-mes">
-      <div className="cal-mes-nav">
+      <div className="cal-mes-nav" id="cal-mes">
         {anterior ? <Link className="chip" href={anterior} aria-label="Mes anterior">←<Pendiente /></Link> : <span />}
         <h2 className="mes-tit">{fmtMes(mes)}</h2>
         {siguiente ? <Link className="chip" href={siguiente} aria-label="Mes siguiente">→<Pendiente /></Link> : <span />}

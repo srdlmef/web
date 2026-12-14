@@ -47,8 +47,8 @@ export default async function Calendario({ searchParams }: PageProps<'/'>) {
       <div className={`cal-layout vista-${vista}`}>
         <div className="cal-mes-caja">
           <CalendarioMes mes={mes} eventos={eventos} hoy={hoy}
-            anterior={mes > mesHoy ? url({ f: filtro, m: mesSiguiente(mes, -1) }) : null}
-            siguiente={mes < ultimo ? url({ f: filtro, m: mesSiguiente(mes, 1) }) : null} />
+            anterior={mes > mesHoy ? `${url({ f: filtro, m: mesSiguiente(mes, -1) })}#cal-mes` : null}
+            siguiente={mes < ultimo ? `${url({ f: filtro, m: mesSiguiente(mes, 1) })}#cal-mes` : null} />
         </div>
         <div className="cal-lista">
           {meses.size ? [...meses].map(([mes, lista]) => (
