@@ -33,12 +33,12 @@ export default async function Casa({ params, searchParams }: PageProps<'/casas/[
   }
 
   const nav = (
-    <div className="mes-nav">
+    <div className="mes-nav" id="cal-mes">
       {mes > actual
-        ? <Link className="btn-ico" href={`/casas/${c.slug}?mes=${mesSiguiente(mes, -1)}`} aria-label="Mes anterior">‹<Pendiente /></Link>
+        ? <Link className="btn-ico" href={`/casas/${c.slug}?mes=${mesSiguiente(mes, -1)}#cal-mes`} aria-label="Mes anterior">‹<Pendiente /></Link>
         : <span className="btn-ico" aria-hidden="true" style={{ opacity: 0.3 }}>‹</span>}
       <strong>{fmtMes(mes)}</strong>
-      <Link className="btn-ico" href={`/casas/${c.slug}?mes=${mesSiguiente(mes, 1)}`} aria-label="Mes siguiente">›<Pendiente /></Link>
+      <Link className="btn-ico" href={`/casas/${c.slug}?mes=${mesSiguiente(mes, 1)}#cal-mes`} aria-label="Mes siguiente">›<Pendiente /></Link>
     </div>
   );
 

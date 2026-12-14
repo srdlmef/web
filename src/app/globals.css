@@ -232,7 +232,8 @@ button.rec-acc { background: none; border: 0; padding: 0; font: inherit; font-we
 .vistas { display: flex; gap: 8px; margin-bottom: 8px; }
 .vista-lista .cal-mes-caja, .vista-cal .cal-lista { display: none; }
 @media (prefers-reduced-motion: no-preference) { html:has(#cal-mes) { scroll-behavior: smooth; } }
-.cal-mes-nav { scroll-margin-top: calc(60px + env(safe-area-inset-top, 0px)); display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+#cal-mes { scroll-margin-top: calc(60px + env(safe-area-inset-top, 0px)); }
+.cal-mes-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .cal-mes-nav .mes-tit { margin: 0; text-transform: capitalize; }
 .cal-mes-sem, .cal-mes-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .cal-mes-sem { text-align: center; font-size: 13px; color: var(--muted); padding-bottom: 4px; }
