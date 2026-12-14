@@ -122,6 +122,7 @@ legend { font-family: var(--font-head); font-weight: 700; font-size: 18px; paddi
 .casa-ficha-cab { display: flex; gap: 12px; align-items: flex-start; }
 .casa-ficha-cab .linea { margin-top: 6px; height: 26px; min-width: 36px; font-size: 13px; }
 .casa-texto { max-width: 60ch; margin: 0 0 16px; white-space: pre-line; }
+.saltos { white-space: pre-line; }
 .accion { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 8px; }
 .bloque { margin-top: 24px; }
 .bloque h2 { font-size: 18px; margin-bottom: 10px; }
