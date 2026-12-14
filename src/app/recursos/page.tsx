@@ -31,7 +31,7 @@ function Fila({ r }: { r: RecursoPublico }) {
         <svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d={ICONOS[r.tipo]} /></svg>
         <span>{t.etiqueta}</span>
       </span>
-      <span className="rec-cuerpo"><span className="rec-tit">{r.titulo}</span>{r.descripcion && <span className="rec-desc">{r.descripcion}</span>}</span>
+      <span className="rec-cuerpo"><span className="rec-tit">{r.titulo}</span>{r.descripcion && <span className="rec-desc saltos">{r.descripcion}</span>}</span>
       {r.tipo === 'imagen' && esHttp(r.url) && <VerImagen url={r.url} titulo={r.titulo} />}
       {r.tipo !== 'imagen' && esHttp(r.url) && <a className="rec-acc" href={r.url} target="_blank" rel="noopener noreferrer">{t.accion}<span className="sr-only"> (se abre en otra pestaña): {r.titulo}</span></a>}
     </li>

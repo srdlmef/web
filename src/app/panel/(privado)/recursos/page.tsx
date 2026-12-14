@@ -48,7 +48,7 @@ export default async function PanelRecursos({ searchParams }: PageProps<'/panel/
                   {!r.visible && <span className="tag tag-pend">Oculto</span>}
                   <span className="tag tag-ocup">{r.tipo}</span>
                 </div>
-                {r.descripcion && <p className="sol-det">{r.descripcion}</p>}
+                {r.descripcion && <p className="sol-det saltos">{r.descripcion}</p>}
                 </div>
                 <div className="sol-iconos">
                   <AccionFila accion={moverRecursoAccion} campos={{ id: r.id, direccion: 'arriba' }} texto={<Ico d={ICONO.subir} />} etiqueta="Subir" icono />

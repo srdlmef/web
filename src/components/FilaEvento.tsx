@@ -17,7 +17,7 @@ export function FilaEvento({ e }: { e: EventoPublico }) {
             {e.detalle && ` · ${e.detalle}`}
           </span>
         )}
-        {e.descripcion && <span className="ev-meta">{e.descripcion}</span>}
+        {e.descripcion && <span className="ev-meta saltos">{e.descripcion}</span>}
         {e.enlace && <span className="ev-meta"><a href={e.enlace} target="_blank" rel="noopener">Más información</a></span>}
       </span>
       {e.pendiente ? <span className="tag tag-pend">Pendiente</span> : e.delegacion && <span className="tag tag-dlg">Delegación</span>}
